@@ -1,0 +1,442 @@
+/* Components of _posts/2026-07-23-contract-first-modular-frontend-react.md (layout: interactive).
+   Linked via front matter ix_css; bump ?v in the front matter value after changes. */
+
+.ix-mr .ix-fill-teal { fill: var(--ix-teal); }
+.ix-mr .ix-fill-claret { fill: var(--ix-claret); }
+.ix-mr .t-acc { fill: var(--ix-on-accent); font-size: 12px; font-weight: 700; }
+.ix-mr .ix-note .ix-badge { margin-right: 6px; }
+.ix-mr .ix-seg button { flex: 1 1 auto; }
+
+@keyframes ix-mr-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ix-mr-pop {
+  40% { transform: scale(1.12); }
+}
+@keyframes ix-mr-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ix-teal) 50%, transparent); }
+  100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--ix-teal) 0%, transparent); }
+}
+@keyframes ix-mr-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* File chips shared by the tree */
+.ix-fig code.ix-file {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--ix-teal);
+  border-radius: 9px;
+  background: var(--ix-bg);
+  color: var(--ix-ink);
+  font-size: 12px !important;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---------- Where does the User feature live? ---------- */
+.ix-tree-view.is-on { animation: ix-mr-in .35s ease-out both; }
+.ix-tree-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ix-fig .ix-tree-rows > li {
+  display: grid;
+  grid-template-columns: 8.2em minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--ix-rule);
+  border-radius: 8px;
+  background: var(--ix-bg);
+}
+.ix-tree-dir {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ix-tree-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.ix-tree-more {
+  color: var(--ix-mute);
+  font-size: 13px;
+}
+.ix-fig .ix-tree-rows > li.ix-tree-hole {
+  border: 1px dashed var(--ix-claret);
+  background: color-mix(in srgb, var(--ix-claret) 7%, var(--ix-bg));
+}
+.ix-tree-feature {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 8px;
+  border: 2px solid var(--ix-teal);
+  border-radius: 10px;
+}
+.ix-fig .ix-tree-feature .ix-tree-rows > li { grid-template-columns: minmax(0, 1fr); }
+.ix-fig .ix-tree-others > li { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.ix-fig .ix-tree-rows > li.is-contract { box-shadow: inset 4px 0 0 var(--ix-contracts); }
+.ix-fig .ix-tree-rows > li.is-impl { box-shadow: inset 4px 0 0 var(--ix-impl); }
+.ix-tree-others > li { opacity: .7; }
+.ix-fig .ix-tree-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.ix-tree-owner code:first-child { color: var(--ix-mute); }
+.ix-tree-path { font-weight: 700; }
+.ix-who {
+  padding: 0 9px;
+  border-radius: 10px;
+  font: 700 12px/1.7 var(--ix-sans);
+}
+.ix-who.is-none { border: 1px dashed var(--ix-claret); color: var(--ix-claret); }
+.ix-who.is-one { background: var(--ix-teal); color: var(--ix-on-accent); }
+
+/* ---------- How a code split quietly collapses ---------- */
+.ix-col-main { fill: var(--ix-bg); stroke: var(--ix-rule); stroke-width: 1.5; }
+.ix-col-chip { fill: var(--ix-card); stroke: var(--ix-rule); stroke-width: 1.5; }
+.ix-col-chip.is-user { stroke: var(--ix-teal); stroke-width: 2; transition: stroke .4s ease; }
+.ix-col-user.is-on .ix-col-chip.is-user { stroke: var(--ix-claret); }
+.ix-col-lazy { fill: none; stroke: var(--ix-mute); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ix-col-track { fill: var(--ix-rule); }
+.ix-col-fill { fill: var(--ix-old); }
+.ix-col-extra { fill: var(--ix-claret); }
+.ix-col-ok { fill: var(--ix-teal); }
+.ix-col .t-claret { font-size: 11px; }
+.ix-col-user {
+  transition: transform .8s cubic-bezier(.55, 0, .25, 1);
+}
+.ix-col-user.is-on { transform: translate(138px, -100px); }
+.ix-js .ix-col svg [data-step] { transition: opacity .4s ease; }
+.ix-js .ix-col svg [data-step]:not(.is-on) { opacity: 0; }
+.ix-js .ix-col svg .ix-col-user[data-step]:not(.is-on) { opacity: 1; }
+.ix-js .ix-col svg .ix-col-only:not(.is-current) { opacity: 0; }
+
+/* ---------- Who may import whom ---------- */
+.ix-rl .t-on { font-size: 11px; }
+.ix-rl .t-on.ix-rl-sub { font-size: 10px; font-weight: 400; }
+.ix-rl .t-teal,
+.ix-rl .t-claret { font-size: 11px; }
+.ix-rl-box { fill: var(--ix-old); }
+.ix-rl-lazy { stroke-dasharray: 5 4; }
+.ix-rl-n { transition: opacity .3s ease; }
+.ix-rl-n rect { transition: stroke-width .3s ease; stroke: var(--ix-ink); stroke-width: 0; }
+.ix-rl[data-current="impl"] :is(.is-other, .is-app) { opacity: .3; }
+.ix-rl[data-current="impl"] .is-dash rect { stroke-width: 3; }
+.ix-rl[data-current="contract"] .ix-rl-n:not(.is-contract) { opacity: .3; }
+.ix-rl[data-current="contract"] .is-contract rect { stroke-width: 3; }
+.ix-rl[data-current="app"] .is-app rect { stroke-width: 3; }
+.ix-rl .ix-note.is-on { animation: ix-mr-in .3s ease-out both; }
+.ix-rl .ix-note { min-height: 4.2em; }
+
+/* ---------- Follow one click to the dashboard ---------- */
+.ix-jr-stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.ix-jr-browser,
+.ix-jr-net {
+  min-width: 0;
+  border: 1px solid var(--ix-rule);
+  border-radius: 8px;
+  background: var(--ix-bg);
+  overflow: hidden;
+}
+.ix-fig .ix-jr-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--ix-rule);
+  background: var(--ix-card);
+  font-size: 12px;
+}
+.ix-jr-dots { display: inline-flex; gap: 3px; }
+.ix-jr-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ix-rule);
+}
+.ix-jr-path {
+  flex: 1 1 auto;
+  display: grid;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: var(--ix-bg);
+  font-family: Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.ix-jr-path > span { grid-area: 1 / 1; }
+.ix-js .ix-jr .ix-jr-swap[data-step]:not(.is-on) { opacity: 0; }
+.ix-jr-swap.is-on + .ix-jr-was { visibility: hidden; }
+.ix-fig .ix-jr-nav {
+  display: flex;
+  gap: 14px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--ix-rule);
+  color: var(--ix-link);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ix-jr-link { border-radius: 6px; padding: 0 4px; margin: 0 -4px; }
+.ix-js .ix-jr .ix-jr-link[data-step]:not(.is-on) { opacity: 1; }
+.ix-jr-link.is-on { background: color-mix(in srgb, var(--ix-teal) 16%, transparent); color: var(--ix-teal); }
+.ix-jr-link.is-current { animation: ix-mr-ring 1s ease-out 1; }
+.ix-jr-screen {
+  display: grid;
+  min-height: 64px;
+  padding: 8px;
+}
+.ix-jr-screen > * {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin: 0;
+  transition: opacity .3s ease;
+}
+.ix-js .ix-jr .ix-jr-screen > [data-step]:not(.is-on),
+.ix-jr-page.is-on ~ .ix-jr-loading,
+.ix-jr-page.is-on ~ .ix-jr-blank,
+.ix-jr-loading.is-on ~ .ix-jr-blank {
+  opacity: 0;
+  visibility: hidden;
+}
+.ix-fig .ix-jr-blank,
+.ix-fig .ix-jr-loading {
+  color: var(--ix-mute);
+  font-size: 13px;
+  text-align: center;
+}
+.ix-jr-spin {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 2px solid var(--ix-rule);
+  border-top-color: var(--ix-teal);
+  border-radius: 50%;
+  animation: ix-mr-spin .8s linear infinite;
+}
+.ix-jr-page {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ix-jr-page.is-current { animation: ix-mr-in .4s ease-out both; }
+.ix-jr-avatar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ix-impl);
+  overflow: hidden;
+}
+.ix-jr-avatar::before,
+.ix-jr-avatar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  background: var(--ix-bg);
+  opacity: .9;
+  transform: translateX(-50%);
+}
+.ix-jr-avatar::before { top: 5px; width: 10px; height: 10px; }
+.ix-jr-avatar::after { top: 17px; width: 20px; height: 18px; }
+.ix-jr-page-text { display: grid; min-width: 0; font-size: 12px; line-height: 1.3; }
+.ix-jr-page-text b { white-space: nowrap; }
+.ix-jr-page-text span { color: var(--ix-mute); font-size: 12px; }
+.ix-jr-page-text code { font-size: 12px; }
+.ix-fig .ix-jr-net-title {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--ix-rule);
+  background: var(--ix-card);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ix-jr-net ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ix-fig .ix-jr-net li {
+  display: grid;
+  gap: 0;
+  padding: 4px 10px 4px 8px;
+  border-top: 1px solid var(--ix-rule);
+  border-left: 3px solid transparent;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ix-fig .ix-jr-net li:first-child { border-top: 0; }
+.ix-jr-net li > span { color: var(--ix-mute); font-size: 12px; overflow-wrap: anywhere; }
+.ix-jr-net li > span code { font-size: 11px; }
+.ix-jr-net li.is-feature.is-on { border-left-color: var(--ix-impl); }
+.ix-js .ix-jr .ix-jr-net li[data-step]:not(.is-on) { opacity: .3; }
+.ix-jr-net li.is-current { animation: ix-mr-in .4s ease-out both; background: color-mix(in srgb, var(--ix-teal) 10%, transparent); }
+
+/* ---------- Try to cross the boundary ---------- */
+.ix-gd-editor {
+  border: 1px solid var(--ix-rule);
+  border-radius: 8px;
+  background: var(--ix-bg);
+  overflow: hidden;
+}
+.ix-gd-case.is-on { animation: ix-mr-in .3s ease-out both; }
+.ix-fig .ix-gd-file {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--ix-rule);
+  background: var(--ix-card);
+  color: var(--ix-mute);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ix-fig .ix-gd-code {
+  padding: 10px 10px 6px;
+}
+.ix-gd-code code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ix-gd-bad {
+  text-decoration: underline wavy var(--ix-claret);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.ix-fig .ix-gd-msg {
+  margin: 0 10px 10px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--ix-claret);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--ix-claret) 8%, var(--ix-bg));
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ix-gd-msg b {
+  margin-right: 4px;
+  color: var(--ix-claret);
+}
+.ix-fig .ix-gd-msg.is-clean {
+  border-left-color: var(--ix-teal);
+  background: color-mix(in srgb, var(--ix-teal) 8%, var(--ix-bg));
+  color: var(--ix-teal);
+  font-weight: 700;
+}
+.ix-fig .ix-gd-ci {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 6px 0 2px;
+  color: var(--ix-ink);
+  font: 700 14px/1.3 var(--ix-sans);
+  cursor: pointer;
+}
+.ix-gd-ci input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 40px;
+  height: 24px;
+  margin: -12px 0 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ix-gd-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--ix-rule);
+  transition: background-color .25s ease;
+}
+.ix-gd-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ix-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  transition: transform .25s ease;
+}
+.ix-gd-ci input:checked + .ix-gd-switch { background: var(--ix-teal); }
+.ix-gd-ci input:checked + .ix-gd-switch::after { transform: translateX(16px); }
+.ix-gd-ci input:focus-visible + .ix-gd-switch {
+  outline: 3px solid var(--ix-teal);
+  outline-offset: 2px;
+}
+.ix-gd-verdicts { min-height: 6em; }
+.ix-gd-verdicts .ix-note { margin-top: 4px; }
+.ix-gd-verdicts .ix-note.is-on { animation: ix-mr-in .3s ease-out both; }
+.ix-gd .ix-gd-if-off { display: none; }
+.ix-gd:has(.ix-gd-ci input:not(:checked)) .ix-gd-if-off { display: inline; }
+.ix-gd:has(.ix-gd-ci input:not(:checked)) .ix-gd-if-on { display: none; }
+
+/* ---------- Where did Rollup put the container? ---------- */
+.ix-gc-chunks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ix-fig .ix-gc-chunk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--ix-rule);
+  border-radius: 8px;
+  background: var(--ix-bg);
+  opacity: .5;
+  transition: opacity .3s ease, border-color .3s ease;
+}
+.ix-gc-name { font-weight: 700; }
+.ix-gc-has {
+  grid-column: 1;
+  color: var(--ix-mute);
+  font-size: 13px;
+}
+.ix-gc-dl {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--ix-teal);
+  color: var(--ix-on-accent);
+  font: 700 12px/1.7 var(--ix-sans);
+  white-space: nowrap;
+}
+.ix-gc-dl::before { content: "\2193\00a0"; }
+.ix-gc-dl.is-bad { background: var(--ix-claret); }
+.ix-fig .ix-gc-chunk.is-dl { opacity: 1; border-color: var(--ix-teal); }
+.ix-fig .ix-gc-chunk.is-dl.is-on { animation: ix-mr-in .35s ease-out both; }
+.ix-fig.ix-gc[data-current="auto"] .ix-gc-chunk.is-user {
+  opacity: 1;
+  border: 1px dashed var(--ix-claret);
+  background: color-mix(in srgb, var(--ix-claret) 7%, var(--ix-bg));
+}
+.ix-gc-stow { color: var(--ix-claret); font-weight: 700; }
+.ix-gc-stow code { color: inherit; }
+.ix-gc .ix-note[data-show] { min-height: 4.2em; }

@@ -1,0 +1,35 @@
+<figure class="ix-fig ix-mr ix-tree" data-ix="tabs" aria-labelledby="ix-tree-title">
+<p class="ix-fig-title" id="ix-tree-title">Where does the User feature live?</p>
+<p class="ix-fig-lead">The demo's own User files, folded two ways. The by-layer version is an example of the tutorial scaffold.</p>
+<div class="ix-seg" role="group" aria-label="Organize the files">
+<button type="button" data-tab="layer" aria-pressed="true">By technical layer</button>
+<button type="button" data-tab="feature" aria-pressed="false">By business feature</button>
+</div>
+<div class="ix-tree-view is-on" data-show="layer">
+<ul class="ix-tree-rows">
+<li><code class="ix-tree-dir">src/components/</code><span class="ix-tree-files"><code class="ix-file">UserAvatar.tsx</code><code class="ix-file">UserPage.tsx</code><span class="ix-tree-more">…</span></span></li>
+<li><code class="ix-tree-dir">src/hooks/</code><span class="ix-tree-files"><code class="ix-file">useCurrentUser.ts</code><span class="ix-tree-more">…</span></span></li>
+<li><code class="ix-tree-dir">src/services/</code><span class="ix-tree-files"><code class="ix-file">UserService.ts</code><span class="ix-tree-more">…</span></span></li>
+<li><code class="ix-tree-dir">src/utils/</code><span class="ix-tree-files"><span class="ix-tree-more">…</span></span></li>
+<li class="ix-tree-hole"><code class="ix-tree-dir">src/shared/</code><span class="ix-tree-files"><code class="ix-file">IUser.ts</code><code class="ix-file">IUserService.ts</code><code class="ix-file">UserAvatarProps.ts</code><span class="ix-tree-more">everything else</span></span></li>
+</ul>
+<p class="ix-tree-owner"><code>CODEOWNERS</code><code class="ix-tree-path">/src/shared/</code><span class="ix-who is-none">nobody</span></p>
+</div>
+<div class="ix-tree-view" data-show="feature">
+<div class="ix-tree-feature">
+<code class="ix-tree-dir">features/user/</code>
+<ul class="ix-tree-rows">
+<li class="is-contract"><code class="ix-tree-dir">user-contract/</code><span class="ix-tree-files"><code class="ix-file">IUser.ts</code><code class="ix-file">IUserService.ts</code><code class="ix-file">UserAvatarProps.ts</code><code class="ix-file">UseCurrentUser.ts</code><code class="ix-file">UserPage.ts</code><code class="ix-file">symbols.ts</code></span></li>
+<li class="is-impl"><code class="ix-tree-dir">user-impl/</code><span class="ix-tree-files"><code class="ix-file">UserAvatar.tsx</code><code class="ix-file">UserPage.tsx</code><code class="ix-file">useCurrentUser.ts</code><code class="ix-file">UserService.ts</code><code class="ix-file">register.ts</code><code class="ix-file">index.ts</code></span></li>
+<li><code class="ix-tree-dir">README.md</code></li>
+</ul>
+</div>
+<ul class="ix-tree-rows ix-tree-others">
+<li><code class="ix-tree-dir">features/currency/</code><span class="ix-tree-more">…</span></li>
+<li><code class="ix-tree-dir">features/dashboard/</code><span class="ix-tree-more">…</span></li>
+</ul>
+<p class="ix-tree-owner"><code>CODEOWNERS</code><code class="ix-tree-path">/features/user/</code><span class="ix-who is-one">one owner</span></p>
+</div>
+<p class="ix-note is-on" data-show="layer">One feature smeared across folders that are each about a layer, none of them about users. And <code>shared/</code> is everyone's, so it is nobody's.</p>
+<p class="ix-note" data-show="feature">One folder: contract, impl and a README side by side. One <code>CODEOWNERS</code> entry, one owner, one place to look when something breaks.</p>
+</figure>

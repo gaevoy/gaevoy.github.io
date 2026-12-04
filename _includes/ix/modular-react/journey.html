@@ -1,0 +1,33 @@
+<figure class="ix-fig ix-mr ix-jr" data-ix="steps" data-autoplay aria-labelledby="ix-jr-title">
+<p class="ix-fig-title" id="ix-jr-title">Follow one click to the dashboard</p>
+<div class="ix-jr-stage" aria-hidden="true">
+<div class="ix-jr-browser">
+<p class="ix-jr-url"><span class="ix-jr-dots"><i></i><i></i><i></i></span><span class="ix-jr-path"><span class="ix-jr-swap is-on" data-step="2">#/dashboard</span><span class="ix-jr-was">#/</span></span></p>
+<p class="ix-jr-nav"><span>User</span><span class="ix-jr-link is-on" data-step="2">Dashboard</span></p>
+<div class="ix-jr-screen">
+<div class="ix-jr-page is-on is-current" data-step="5"><span class="ix-jr-avatar"></span><span class="ix-jr-page-text"><b>DashboardWidget</b><span><code>UserAvatar</code> from User</span></span></div>
+<p class="ix-jr-loading is-on" data-step="2"><span class="ix-jr-spin"></span><code>&lt;Suspense&gt;</code> Loading…</p>
+<p class="ix-jr-blank is-on" data-step="1">No feature code yet</p>
+</div>
+</div>
+<div class="ix-jr-net">
+<p class="ix-jr-net-title">Network</p>
+<ul>
+<li class="is-on" data-step="1"><b>app + contracts</b><span>page load</span></li>
+<li class="is-on" data-step="1"><b>container</b><span>3 bundles registered</span></li>
+<li class="is-on is-feature" data-step="3"><b>dashboard-impl</b><span><code>DASHBOARD_PAGE</code></span></li>
+<li class="is-on is-feature" data-step="4"><b>user-impl</b><span><code>USER_AVATAR</code></span></li>
+<li class="is-on is-feature" data-step="4"><b>currency-impl</b><span><code>CURRENCY_SERVICE</code></span></li>
+</ul>
+</div>
+</div>
+<label for="ix-jr-range">Stage</label>
+<input type="range" id="ix-jr-range" min="1" max="5" step="1" value="5">
+<ol class="ix-steps-list">
+<li data-step="1" class="is-on"><strong>Open the app.</strong> <span class="ix-step-detail">The app, its contracts and the container load. <code>bootstrap()</code> registers three bundles, each a <code>() =&gt; import(...)</code> that hasn't run yet: the root page ships zero feature code.</span></li>
+<li data-step="2" class="is-on"><strong>Click Dashboard.</strong> <span class="ix-step-detail"><code>React.lazy</code> calls <code>resolveAsync(DASHBOARD_PAGE)</code>, and <code>&lt;Suspense&gt;</code> shows Loading… while it waits.</span></li>
+<li data-step="3" class="is-on"><strong>The container fetches dashboard-impl.</strong> <span class="ix-step-detail"><code>DASHBOARD_PAGE</code> is one of <code>DASHBOARD_SYMBOLS</code>, so the container runs its <code>import('@gaev/dashboard-impl')</code>, on demand.</span></li>
+<li data-step="4" class="is-on"><strong>Dashboard asks for User and Currency.</strong> <span class="ix-step-detail">At module scope, <code>DashboardWidget.tsx</code> awaits <code>USER_AVATAR</code>, <code>USER_SERVICE</code> and <code>CURRENCY_SERVICE</code>. The container fetches those chunks the same way: once, then cached.</span></li>
+<li data-step="5" class="is-on is-current"><strong>Render.</strong> <span class="ix-step-detail">By the time React calls the component, its dependencies are plain constants: no loading flags. The app never named the page component or its file, only the symbol.</span></li>
+</ol>
+</figure>

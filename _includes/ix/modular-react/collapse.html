@@ -1,0 +1,43 @@
+<figure class="ix-fig ix-mr ix-col" data-ix="steps" data-autoplay aria-labelledby="ix-col-title">
+<p class="ix-fig-title" id="ix-col-title">How a code split quietly collapses</p>
+<p class="ix-fig-lead">Drag the slider to replay it. An ordinary React app, no boundaries.</p>
+<svg viewBox="0 0 340 204" role="img" aria-labelledby="ix-col-svg">
+<title id="ix-col-svg">A main chunk holding app and shared code, plus lazy chunks for user, currency and dashboard. One static import from the shared module into the user feature pulls the user code into the main chunk. The lazy user chunk is gone, the main chunk download grows, and the build and tests still pass.</title>
+<defs>
+<marker id="ix-col-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-claret"/></marker>
+</defs>
+<text class="t-mute" x="4" y="12">main chunk: every page downloads it</text>
+<rect class="ix-col-main" x="2" y="18" width="336" height="66" rx="10"/>
+<rect class="ix-col-chip" x="12" y="28" width="52" height="24" rx="12"/><text class="t-ink" x="38" y="44" text-anchor="middle">app</text>
+<rect class="ix-col-chip" x="72" y="28" width="70" height="24" rx="12"/><text class="t-ink" x="107" y="44" text-anchor="middle">shared/</text>
+<text class="t-mute" x="12" y="75">download</text>
+<rect class="ix-col-track" x="72" y="68" width="256" height="8" rx="4"/>
+<rect class="ix-col-fill" x="72" y="68" width="110" height="8" rx="4"/>
+<rect class="ix-col-extra is-on" data-step="3" x="178" y="68" width="76" height="8" rx="4"/>
+<g class="ix-col-only" data-step="2">
+<path class="e-claret" d="M98 54 Q78 92 60 124" marker-end="url(#ix-col-arrow)"/>
+<text class="t-claret" x="94" y="98">one static import</text>
+</g>
+<text class="t-mute" x="336" y="113" text-anchor="end">lazy chunks: loaded on demand</text>
+<rect class="ix-col-lazy" x="2" y="118" width="108" height="44" rx="10"/>
+<rect class="ix-col-lazy" x="116" y="118" width="108" height="44" rx="10"/>
+<rect class="ix-col-lazy" x="230" y="118" width="108" height="44" rx="10"/>
+<g class="ix-col-gone is-on" data-step="3"><text class="t-claret" x="56" y="144" text-anchor="middle">folded into main</text></g>
+<rect class="ix-col-chip" x="126" y="128" width="88" height="24" rx="12"/><text class="t-ink" x="170" y="144" text-anchor="middle">currency</text>
+<rect class="ix-col-chip" x="240" y="128" width="88" height="24" rx="12"/><text class="t-ink" x="284" y="144" text-anchor="middle">dashboard</text>
+<g class="ix-col-user is-on" data-step="3"><rect class="ix-col-chip is-user" x="12" y="128" width="88" height="24" rx="12"/><text class="t-ink" x="56" y="144" text-anchor="middle">user</text></g>
+<g data-step="4" class="is-on">
+<rect class="ix-col-ok" x="2" y="176" width="96" height="24" rx="12"/><text class="t-acc" x="50" y="192" text-anchor="middle">build passes</text>
+<rect class="ix-col-ok" x="106" y="176" width="88" height="24" rx="12"/><text class="t-acc" x="150" y="192" text-anchor="middle">tests pass</text>
+<text class="t-mute" x="336" y="192" text-anchor="end">nobody notices</text>
+</g>
+</svg>
+<label for="ix-col-range">Stage</label>
+<input type="range" id="ix-col-range" min="1" max="4" step="1" value="4">
+<ol class="ix-steps-list">
+<li data-step="1" class="is-on"><strong>A clean split.</strong> <span class="ix-step-detail">Each feature is its own lazy chunk through <code>React.lazy</code>. Every page downloads only the main chunk.</span></li>
+<li data-step="2" class="is-on"><strong>One innocent static import.</strong> <span class="ix-step-detail">Months later, a shared module adds <code>import { UserService } from '../../features/user/UserService'</code>. It compiles and ships.</span></li>
+<li data-step="3" class="is-on"><strong>The split collapses.</strong> <span class="ix-step-detail">The user code folds back into the main chunk, so every page now downloads it.</span></li>
+<li data-step="4" class="is-on is-current"><strong>Nobody notices.</strong> <span class="ix-step-detail">The build passes, the tests pass. The only symptom is a slightly bigger download.</span></li>
+</ol>
+</figure>

@@ -1,0 +1,47 @@
+<figure class="ix-fig ix-mr ix-rl" data-ix="tabs" data-current="impl" aria-labelledby="ix-rl-title">
+<p class="ix-fig-title" id="ix-rl-title">Who may import whom</p>
+<p class="ix-fig-lead">Pick a package type. The arrows are its allowed dependencies from the table in this section.</p>
+<div class="ix-seg" role="group" aria-label="Package type">
+<button type="button" data-tab="contract" aria-pressed="false">*-contract</button>
+<button type="button" data-tab="impl" aria-pressed="true">*-impl</button>
+<button type="button" data-tab="app" aria-pressed="false">@gaev/app</button>
+</div>
+<svg viewBox="0 0 340 240" role="img" aria-labelledby="ix-rl-svg">
+<title id="ix-rl-svg">Three contract packages on top, three impl packages below them, the app on the left and the container on the right. A contract imports nothing. dashboard-impl imports all three contracts and the container, never another impl. The app statically imports the container and all contracts, and loads each impl only lazily.</title>
+<defs>
+<marker id="ix-rl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-teal"/></marker>
+</defs>
+<g data-show="impl" class="is-on">
+<path class="e-teal" d="M172 162 V74" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal" d="M160 162 L120 74" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal" d="M184 162 L224 74" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal" d="M190 198 V212 H308 V138" marker-end="url(#ix-rl-arrow)"/>
+</g>
+<g data-show="app">
+<text class="t-teal" x="40" y="11">static imports</text>
+<path class="e-teal" d="M31 98 V16 H308 V94" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal" d="M104 16 V30" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal" d="M172 16 V30" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal" d="M240 16 V30" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal ix-rl-lazy" d="M31 134 V218 H240"/>
+<path class="e-teal ix-rl-lazy" d="M104 218 V202" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal ix-rl-lazy" d="M172 218 V202" marker-end="url(#ix-rl-arrow)"/>
+<path class="e-teal ix-rl-lazy" d="M240 218 V202" marker-end="url(#ix-rl-arrow)"/>
+<text class="t-teal" x="40" y="236">lazy import(), in bootstrap.ts only</text>
+</g>
+<g data-show="contract">
+<text class="t-claret" x="172" y="121" text-anchor="middle">imports nothing, not even React</text>
+</g>
+<g class="ix-rl-n is-contract"><rect class="n-contracts" x="74" y="34" width="60" height="36" rx="6"/><text class="t-on" x="104" y="49" text-anchor="middle">user</text><text class="t-on ix-rl-sub" x="104" y="62" text-anchor="middle">contract</text></g>
+<g class="ix-rl-n is-contract"><rect class="n-contracts" x="142" y="34" width="60" height="36" rx="6"/><text class="t-on" x="172" y="49" text-anchor="middle">dashboard</text><text class="t-on ix-rl-sub" x="172" y="62" text-anchor="middle">contract</text></g>
+<g class="ix-rl-n is-contract"><rect class="n-contracts" x="210" y="34" width="60" height="36" rx="6"/><text class="t-on" x="240" y="49" text-anchor="middle">currency</text><text class="t-on ix-rl-sub" x="240" y="62" text-anchor="middle">contract</text></g>
+<g class="ix-rl-n is-impl is-other"><rect class="n-impl" x="74" y="162" width="60" height="36" rx="6"/><text class="t-on" x="104" y="177" text-anchor="middle">user</text><text class="t-on ix-rl-sub" x="104" y="190" text-anchor="middle">impl</text></g>
+<g class="ix-rl-n is-impl is-dash"><rect class="n-impl" x="142" y="162" width="60" height="36" rx="6"/><text class="t-on" x="172" y="177" text-anchor="middle">dashboard</text><text class="t-on ix-rl-sub" x="172" y="190" text-anchor="middle">impl</text></g>
+<g class="ix-rl-n is-impl is-other"><rect class="n-impl" x="210" y="162" width="60" height="36" rx="6"/><text class="t-on" x="240" y="177" text-anchor="middle">currency</text><text class="t-on ix-rl-sub" x="240" y="190" text-anchor="middle">impl</text></g>
+<g class="ix-rl-n is-app"><rect class="n-host" x="2" y="98" width="58" height="36" rx="6"/><text class="t-on" x="31" y="120" text-anchor="middle">app</text></g>
+<g class="ix-rl-n is-container"><rect class="ix-rl-box" x="278" y="98" width="60" height="36" rx="6"/><text class="t-on" x="308" y="120" text-anchor="middle">container</text></g>
+</svg>
+<p class="ix-note" data-show="contract"><strong><code>*-contract</code>:</strong> no allowed dependencies at all. Interfaces, props types, hook types and IoC symbols, written in plain TypeScript.</p>
+<p class="ix-note is-on" data-show="impl"><strong><code>*-impl</code>:</strong> its own contract, other contracts and the container. <code>dashboard-impl</code> depends on <code>user-contract</code> and <code>currency-contract</code>, never on their impls.</p>
+<p class="ix-note" data-show="app"><strong><code>@gaev/app</code>:</strong> the container and all contracts. An impl only appears inside a <code>() =&gt; import(...)</code> in <code>bootstrap.ts</code>, loaded lazily at runtime.</p>
+</figure>
