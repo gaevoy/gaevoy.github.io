@@ -20,13 +20,18 @@ One page, two views, toggled by a **Classic / Interactive** switch:
   Interactive and its tooltip shown for ~3 s (so phones see it too). Never with reduced
   motion; `?nudge` in the URL replays it for checking.
 - **Interactive** (`html.ix-on`): sticky bar with progress and the switch, sticky section
-  nav at the bottom, reveal-on-scroll, components, two columns from 1100px.
+  nav at the bottom, reveal-on-scroll, components, two columns from 1100px; comments
+  (Giscus/Disqus) span the full layout width.
 
 The reader's choice is stored in `localStorage["article-view"]` and applies to every
 interactive post; `?view=interactive` or `?view=classic` overrides it for one visit. An
 inline script in `default.html` applies it before first paint. Switching keeps the
-paragraph being read in the same place on screen. Labels can be renamed in `_config.yml`:
-`ix_view_labels: [Classic, Interactive]`.
+paragraph being read in the same place on screen. Labels and tooltips can be changed in `_config.yml`:
+`ix_view_labels: [Classic, Interactive]`, `ix_view_tips: ["...", "..."]`.
+
+The switch, its tooltips and the nudge are shared by every interactive post: never
+restyle or reword them per post. Per-post work is only front matter, components and
+`css/ix/<slug>.css`.
 
 Worked example: `_posts/2026-06-30-modular-monolith-dotnet-enforcing-boundaries-dependency-inversion.md`
 with its components in `_includes/ix/modular-monolith/` and CSS in `css/ix/modular-monolith.css`.
@@ -38,6 +43,7 @@ with its components in `_includes/ix/modular-monolith/` and CSS in `css/ix/modul
 | `_layouts/interactive.html` | Wraps `layout: default`; H1 + meta + tags, view switch, one `<section>` per H2, sticky bar, bottom section nav, comments |
 | `css/interactive.css` | Tokens (light + `body.dark`), switch, bar, nav, reveal, 2-column grid, component primitives; all interactive rules under `.ix-on` |
 | `js/interactive.js` | View switch, progress, current section, reveal, table labels, generic components (`data-ix`) |
+| `_layouts/default.html` | Inline script that applies the stored view before first paint; links the CSS/JS above (and `ix_css`) only for `layout: interactive` |
 | `_includes/seo.html` | Open Graph + BlogPosting JSON-LD for every post (in `default.html` head) |
 | `_includes/post-comments.html` | Giscus/Disqus block shared by `post` and `interactive` layouts |
 | `scripts/seo-diff.mjs` | Before/after parity check with JavaScript disabled |
@@ -77,13 +83,19 @@ Bump `?v=N` on `interactive.css` / `interactive.js` in `_layouts/default.html` w
    node .claude/skills/interactive-article/scripts/seo-diff.mjs $S/before.html $S/after.html
    node .claude/skills/interactive-article/scripts/check.mjs $S/site-after <url path> $S/shots
    ```
+   `check.mjs` covers: sideways scroll, overlapping or cut-off SVG/bar labels, tap targets,
+   console errors, Classic showing nothing interactive, the switch at the same spot in both
+   views, the reader keeping their place when switching both ways, focus after switching,
+   the choice surviving a reload, and every tab, slider stage and checker pair.
    Then **look** at `$S/shots/*-fig-*.png` (every component, phone and desktop, light and
-   dark) and `*-classic-*.png` / `*-interactive-*.png`. Classic must look like the plain post. Scripts catch overflow, overlapping SVG labels, tap targets,
-   console errors and broken components; your eyes catch ugly spacing and unreadable text.
+   dark) and `*-classic-*.png` / `*-interactive-*.png`: Classic must look like the plain
+   post; your eyes catch ugly spacing and unreadable text that scripts miss.
    External CDNs (Mermaid, Font Awesome, comments) may be blocked in the sandbox: Mermaid
    then shows its source block in screenshots, which is expected.
 6. **Reply**: which components and where, anything removed, SEO elements missing from the
-   post (no main image, no `description`, ...), and the check results.
+   post (no main image, no `description`, ...), and the check results. For a local preview
+   (`jekyll serve`), `?view=interactive` opens the Interactive view and `?nudge` replays the
+   switch animation (it never plays again once the switch was used in that browser).
 
 ## SEO rules (never break)
 
@@ -105,7 +117,8 @@ Bump `?v=N` on `interactive.css` / `interactive.js` in `_layouts/default.html` w
 
 ## Component rules
 
-- Root: `<figure class="ix-fig" ... aria-labelledby="...">` starting at column 0, with a
+- Root: `<figure class="ix-fig" ... aria-labelledby="...">` starting at column 0 (the
+  `ix-fig` class is what hides a component in Classic and places it in the side column), with a
   `<p class="ix-fig-title">` and, if useful, `<p class="ix-fig-lead">`. No blank lines and no
   4-space indentation inside an include (kramdown would turn them into code blocks).
 - **The HTML is the default state**: it must read correctly with JS off (`seo-diff` loads
@@ -181,3 +194,22 @@ Skip components for sections that are already lists of links or takeaways.
 - Text column stays the blog measure (46rem); from 1100px components ride in a sticky right
   column, below that they sit inline. Cards: `--ix-card`, 1px `--ix-rule`, 10px radius.
 - No emoji, purple gradients, uppercase eyebrows or "01/02/03" numbering.
+
+## Pitfalls already hit (don't repeat)
+
+- The theme styles bare `p` and `li` (large size, 2.25rem line-height) and `code`. They leak
+  into components; `.ix-fig p, .ix-fig li` resets them, so keep component text inside
+  `.ix-fig` and check `*-fig-*.png` for oversized text.
+- Never put `clip-path` or `overflow: hidden` on `.ix-bar`, `.ix-switch` or their buttons:
+  the tooltips hang below the bar and get cut off. The bar's full-width background is a
+  `border-image` for that reason; the sheen has its own clipped `.ix-sheen` span.
+- `100vw` widths cause sideways scroll (scrollbar width). Full-bleed backgrounds use
+  `border-image` outset or a box-shadow + clip-path (bottom nav only); layout widths use
+  `100cqw` (`.post` is a size container for this layout).
+- Mermaid, Font Awesome and the comment widgets load from CDNs that the sandbox blocks: the
+  Mermaid source shows as code, and icon links (like `.theme-switcher`) have zero size, so
+  click them with `el.click()` in `page.evaluate`, not `page.click`.
+- In Playwright, `locator.click()` and `locator.focus()` scroll the element into view first.
+  To test that switching keeps the reader's place mid-article, click with `el.click()`.
+- The scripts load Playwright through `createRequire`, because ESM `import` doesn't find a
+  global install.
