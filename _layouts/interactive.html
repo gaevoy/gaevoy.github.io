@@ -15,9 +15,10 @@ layout: default
 {% assign ix_end = page.ix_labels[1] | default: 'End' %}
 {% assign ix_classic = site.ix_view_labels[0] | default: 'Classic' %}
 {% assign ix_interactive = site.ix_view_labels[1] | default: 'Interactive' %}
+{% assign ix_figs = content | split: '<figure class="ix-fig' | size | minus: 1 %}
 {% capture ix_switch %}<div class="ix-switch" role="group" aria-label="Article view">
-      <button type="button" data-view="classic" aria-pressed="true">{{ ix_classic }}</button>
-      <button type="button" data-view="interactive" aria-pressed="false">{{ ix_interactive }}</button>
+      <button type="button" data-view="classic" aria-pressed="true"><svg class="ix-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" stroke="currentColor" stroke-width="1.4"/></svg>{{ ix_classic }}</button>
+      <button type="button" data-view="interactive" aria-pressed="false"><svg class="ix-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6.5" r="1.6" fill="currentColor"/><path d="M4 12l3-3 2 2 2.5-3L13 10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>{{ ix_interactive }}</button>
     </div>{% endcapture %}
 <div class="ix-root" data-ix-root>
   <div class="ix-bar" role="region" aria-label="Reading progress and article view">
@@ -27,6 +28,7 @@ layout: default
       <span class="ix-track"><span class="ix-fill"></span></span>
       <span class="ix-progress-label">{{ ix_end }}</span>
     </div>
+    <span class="ix-view-label ix-bar-label">Article view</span>
     {{ ix_switch }}
   </div>
 
@@ -48,7 +50,9 @@ layout: default
       </div>
       {% endif %}
       <div class="ix-view">
+        <span class="ix-view-label">Article view</span>
     {{ ix_switch }}
+        <span class="ix-view-hint">{{ ix_interactive }} = same text + {{ ix_figs }} live diagram{% if ix_figs != 1 %}s{% endif %}</span>
       </div>
       <div class="post-content ix-body">
 {{ ix_parts[0] }}

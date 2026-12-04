@@ -11,8 +11,12 @@ on the server (Liquid), so the HTML holds every word and JavaScript only changes
 
 One page, two views, toggled by a **Classic / Interactive** switch:
 
-- **Classic** (default, and the only view without JS): looks exactly like `layout: post`.
-  The switch sits under the post header; nothing else is added.
+- **Classic** (default, and the only view without JS): looks exactly like `layout: post`,
+  plus one line under the post header: "Article view [Classic | Interactive]  Interactive =
+  same text + N live diagrams" (N counts the `<figure class="ix-fig` roots, so every component
+  root must start exactly like that). The first time it scrolls into view, readers who never
+  used the switch get a one-off nudge (sheen + two soft ring pulses on Interactive, ~3 s);
+  never with reduced motion.
 - **Interactive** (`html.ix-on`): sticky bar with progress and the switch, sticky section
   nav at the bottom, reveal-on-scroll, components, two columns from 1100px.
 

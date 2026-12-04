@@ -180,6 +180,24 @@
     syncSwitches();
     if (isOn()) armReveal();
 
+    /* One-time nudge on the Classic switch: once per page load, only for readers who have
+       never used the switch, when it is fully on screen, never with reduced motion */
+    const view = root.querySelector('.ix-view');
+    let used = false;
+    try { used = window.localStorage.getItem(KEY) !== null; } catch (e) { /* private mode */ }
+    if (view && !used && !reduce.matches && 'IntersectionObserver' in window) {
+      const nudge = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        nudge.disconnect();
+        window.setTimeout(() => {
+          if (isOn()) return;
+          view.classList.add('ix-hint');
+          window.setTimeout(() => view.classList.remove('ix-hint'), 4200);
+        }, 700);
+      }, { threshold: 1 });
+      nudge.observe(view);
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', () => {
       measure();

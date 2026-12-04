@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{{ "/css/solarized-dark.css?v=9" | prepend: site.baseurl }}" type="text/css">
     <script src="{{ "/js/theme-selector.js?v=2" | prepend: site.baseurl }}"></script>
     {% if page.layout == 'interactive' %}<script>try{var v=new URLSearchParams(location.search).get('view')||localStorage.getItem('article-view');document.documentElement.classList.add('ix-js');if(v==='interactive')document.documentElement.classList.add('ix-on')}catch(e){}</script>
-    <link rel="stylesheet" href="{{ "/css/interactive.css?v=3" | prepend: site.baseurl }}" type="text/css">{% if page.ix_css %}<link rel="stylesheet" href="{{ page.ix_css | prepend: site.baseurl }}" type="text/css">{% endif %}{% endif %}
+    <link rel="stylesheet" href="{{ "/css/interactive.css?v=4" | prepend: site.baseurl }}" type="text/css">{% if page.ix_css %}<link rel="stylesheet" href="{{ page.ix_css | prepend: site.baseurl }}" type="text/css">{% endif %}{% endif %}
 
     <!-- Fonts -->
     <link href='//fonts.googleapis.com/css?family=Merriweather:900,900italic,300,300italic' rel='stylesheet' type='text/css'>
@@ -65,7 +65,7 @@
   {% include footer.html %}
   {% include cookieconsent.html %}
   {% include mermaid.html %}
-  {% if page.layout == 'interactive' %}<script src="{{ "/js/interactive.js?v=2" | prepend: site.baseurl }}"></script>{% endif %}
+  {% if page.layout == 'interactive' %}<script src="{{ "/js/interactive.js?v=3" | prepend: site.baseurl }}"></script>{% endif %}
 
 </body>
 </html>
