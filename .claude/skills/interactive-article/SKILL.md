@@ -12,11 +12,13 @@ on the server (Liquid), so the HTML holds every word and JavaScript only changes
 One page, two views, toggled by a **Classic / Interactive** switch:
 
 - **Classic** (default, and the only view without JS): looks exactly like `layout: post`,
-  plus one line under the post header: "Article view [Classic | Interactive]  Interactive =
-  same text + N live diagrams" (N counts the `<figure class="ix-fig` roots, so every component
-  root must start exactly like that). The first time it scrolls into view, readers who never
-  used the switch get a one-off nudge (sheen + two soft ring pulses on Interactive, ~3 s);
-  never with reduced motion.
+  plus one row above the title with the right-aligned switch. That row is the same
+  `.ix-bar` as in Interactive and spans the same width, so the switch stays at the same
+  spot in both views (`check.mjs` asserts it). Each button has a generic hover/focus tooltip
+  (`ix_view_tips` in `_config.yml` overrides it), so it fits every post. Readers who have
+  never used the switch get a one-off nudge in Classic: sheen + two soft ring pulses on
+  Interactive and its tooltip shown for ~3 s (so phones see it too). Never with reduced
+  motion; `?nudge` in the URL replays it for checking.
 - **Interactive** (`html.ix-on`): sticky bar with progress and the switch, sticky section
   nav at the bottom, reveal-on-scroll, components, two columns from 1100px.
 

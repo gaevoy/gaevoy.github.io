@@ -53,18 +53,44 @@ body.dark {
 }
 
 /* ---------- Classic view: interactive parts are not shown ---------- */
-html:not(.ix-on) .ix-bar,
 html:not(.ix-on) .ix-toc,
-html:not(.ix-on) .ix-fig {
+html:not(.ix-on) .ix-fig,
+html:not(.ix-on) .ix-brand,
+html:not(.ix-on) .ix-progress {
   display: none !important;
+}
+.ix-bar {
+  display: none;
+}
+/* Classic keeps only the switch in the bar row, at the same spot as in the Interactive view:
+   same row above the title and, on laptops, the same 1180px width */
+.ix-js:not(.ix-on) .ix-bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  font-family: var(--ix-sans);
+}
+.post:has(> .measure > .ix-root) {
+  container-type: inline-size;
+}
+@media (min-width: 1100px) {
+  .ix-js:not(.ix-on) .ix-bar {
+    width: min(1180px, 100cqw);
+    margin-left: calc((100% - min(1180px, 100cqw)) / 2);
+  }
 }
 
 /* ---------- View switch (Classic / Interactive) ---------- */
-.ix-switch,
-.ix-view {
+.ix-switch {
   display: none;
 }
 .ix-js .ix-switch {
+  position: relative;
   display: inline-flex;
   flex: 0 0 auto;
   gap: 2px;
@@ -88,7 +114,6 @@ html:not(.ix-on) .ix-fig {
   color: var(--ix-mute);
   font: 700 14px/1 var(--ix-sans);
   cursor: pointer;
-  overflow: hidden;
   transition: background-color .25s ease, color .25s ease;
 }
 .ix-switch button:hover {
@@ -103,55 +128,78 @@ html:not(.ix-on) .ix-fig {
   height: 16px;
   flex: 0 0 auto;
 }
-/* Classic view: "Article view [Classic | Interactive]  Interactive = same text + N live diagrams" */
-.ix-js .ix-view {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: .75rem 0 1.75rem;
-  font-family: var(--ix-sans);
-}
-.ix-on .ix-view {
-  display: none;
-}
-.ix-view-label {
+.ix-bar-label {
+  flex: 0 0 auto;
   font: 700 13px/1.2 var(--ix-sans);
   color: var(--ix-mute);
   white-space: nowrap;
-}
-.ix-view-hint {
-  font: 400 13px/1.35 var(--ix-sans);
-  color: var(--ix-mute);
-  transition: color .6s ease;
-}
-.ix-bar-label {
-  flex: 0 0 auto;
 }
 @media (max-width: 1000px) {
   .ix-bar-label { display: none; }
 }
 
-/* One-time nudge: added by JS when the switch first scrolls into view, for readers who
-   never used it. A light sweep over Interactive, two soft ring pulses, hint tinted teal. */
-.ix-view.ix-hint [data-view="interactive"] {
-  animation: ix-ring 1.3s ease-out 1.1s 2;
+/* Tooltips: under the switch, right-aligned so they never leave the screen */
+.ix-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: min(280px, 80vw);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--ix-ink);
+  color: var(--ix-bg);
+  font: 400 13px/1.4 var(--ix-sans);
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+  pointer-events: none;
 }
-.ix-view.ix-hint [data-view="interactive"]::after {
+.ix-tip strong {
+  font-weight: 700;
+}
+.ix-switch button:hover + .ix-tip,
+.ix-switch button:focus-visible + .ix-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: .25s, .25s, 0s;
+}
+.ix-switch button:focus-visible + .ix-tip {
+  transition-delay: 0s;
+}
+
+/* One-time nudge: added by JS for readers who never used the switch (Classic view only).
+   A sheen over Interactive, two soft ring pulses, and its tooltip shown once (also on phones). */
+.ix-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ix-bar.ix-hint .ix-sheen::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--ix-teal) 60%, transparent) 50%, transparent 70%);
   transform: translateX(-110%);
   animation: ix-sweep 1.1s ease-in-out .1s 1 both;
-  pointer-events: none;
 }
-.ix-view.ix-hint [data-view="interactive"] .ix-icon {
+.ix-bar.ix-hint [data-view="interactive"] {
+  color: var(--ix-teal);
+  animation: ix-ring 1.3s ease-out 1.1s 2;
+}
+.ix-bar.ix-hint [data-view="interactive"] .ix-icon {
   animation: ix-pop .5s ease-out .9s 1;
 }
-.ix-view.ix-hint .ix-view-hint,
-.ix-view.ix-hint [data-view="interactive"] {
-  color: var(--ix-teal);
+.ix-bar.ix-hint #ix-tip-interactive {
+  visibility: visible;
+  animation: ix-tip-once 3.4s ease 1s 1 both;
 }
 @keyframes ix-sweep {
   to { transform: translateX(110%); }
@@ -162,6 +210,11 @@ html:not(.ix-on) .ix-fig {
 }
 @keyframes ix-pop {
   50% { transform: scale(1.25); }
+}
+@keyframes ix-tip-once {
+  0% { opacity: 0; transform: translateY(-4px); }
+  10%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
 }
 
 /* ---------- Sticky bar ---------- */
@@ -174,9 +227,8 @@ html:not(.ix-on) .ix-fig {
   gap: 12px;
   min-height: 56px;
   padding: 6px 0;
-  background: var(--ix-bg);
-  box-shadow: 0 0 0 100vmax var(--ix-bg), 0 1px 0 100vmax var(--ix-rule);
-  clip-path: inset(0 -100vmax -1px);
+  /* full-bleed background + bottom rule without clipping the switch tooltips below the bar */
+  border-image: linear-gradient(to top, var(--ix-rule) 1px, var(--ix-bg) 1px) fill 0 / 0 / 0 100vmax;
   font-family: var(--ix-sans);
 }
 .ix-brand {
@@ -367,7 +419,7 @@ html:not(.ix-on) .ix-fig {
 }
 
 @media print {
-  .ix-bar, .ix-toc, .ix-view { display: none !important; }
+  .ix-bar, .ix-toc { display: none !important; }
   .ix-section.ix-pending .ix-body > * { opacity: 1 !important; transform: none !important; }
 }
 

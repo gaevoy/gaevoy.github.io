@@ -46,9 +46,9 @@ function audit() {
   if (document.documentElement.scrollWidth > window.innerWidth + 1) {
     out.push(`page scrolls sideways: scrollWidth ${document.documentElement.scrollWidth} > ${window.innerWidth}`);
   }
-  // Classic must look like a plain post: no bar, no section nav, no components
+  // Classic must look like a plain post: only the view switch, no progress, section nav or components
   if (!on) {
-    document.querySelectorAll('.ix-bar, .ix-toc, .ix-fig').forEach((el) => {
+    document.querySelectorAll('.ix-brand, .ix-progress, .ix-toc, .ix-fig').forEach((el) => {
       if (vis(el)) out.push(`visible in Classic view: .${el.className.split(' ').join('.')}`);
     });
   }
@@ -133,6 +133,11 @@ for (const vp of viewports) {
     if ((await view()) !== 'classic') report(where('classic'), 'default view is not Classic');
     for (const p of await page.evaluate(audit)) report(where('classic'), p);
     await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-classic-top.png`) });
+    const switchRect = () => page.evaluate(() => {
+      const r = document.querySelector('.ix-bar .ix-switch').getBoundingClientRect();
+      return { x: Math.round(r.left), y: Math.round(r.top + window.scrollY), w: Math.round(r.width) };
+    });
+    const classicSwitch = await switchRect();
 
     // Switch views mid-article: the paragraph being read must stay roughly in place
     const sections = await page.locator('.ix-section').count();
@@ -167,6 +172,10 @@ for (const vp of viewports) {
     await page.waitForTimeout(300);
     for (const p of await page.evaluate(audit)) report(where('interactive top'), p);
     await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-interactive-top.png`) });
+    const onSwitch = await switchRect();
+    if (Math.abs(onSwitch.x - classicSwitch.x) > 2 || Math.abs(onSwitch.y - classicSwitch.y) > 2) {
+      report(where('switch'), `switch moves between views: classic ${JSON.stringify(classicSwitch)} vs interactive ${JSON.stringify(onSwitch)}`);
+    }
 
     // Every component: screenshot, then exercise it
     const figs = page.locator('.ix-fig');

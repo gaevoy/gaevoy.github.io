@@ -180,22 +180,27 @@
     syncSwitches();
     if (isOn()) armReveal();
 
-    /* One-time nudge on the Classic switch: once per page load, only for readers who have
-       never used the switch, when it is fully on screen, never with reduced motion */
-    const view = root.querySelector('.ix-view');
+    /* One-time nudge on the switch in the Classic view: once per page load, only for readers
+       who have never used the switch, when it is fully on screen, never with reduced motion */
+    // ?nudge replays it even after the switch was used (handy for checking the animation)
     let used = false;
     try { used = window.localStorage.getItem(KEY) !== null; } catch (e) { /* private mode */ }
-    if (view && !used && !reduce.matches && 'IntersectionObserver' in window) {
+    if (new URLSearchParams(window.location.search).has('nudge')) used = false;
+    if (!used && !isOn() && !reduce.matches && 'IntersectionObserver' in window) {
+      const sw = bar.querySelector('.ix-switch');
+      const stopHint = () => bar.classList.remove('ix-hint');
       const nudge = new IntersectionObserver((entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         nudge.disconnect();
         window.setTimeout(() => {
           if (isOn()) return;
-          view.classList.add('ix-hint');
-          window.setTimeout(() => view.classList.remove('ix-hint'), 4200);
+          bar.classList.add('ix-hint');
+          window.setTimeout(stopHint, 4600);
         }, 700);
       }, { threshold: 1 });
-      nudge.observe(view);
+      nudge.observe(sw);
+      sw.addEventListener('pointerenter', stopHint);
+      sw.addEventListener('focusin', stopHint);
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
