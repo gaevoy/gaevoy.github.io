@@ -1,0 +1,49 @@
+<figure class="ix-fig" data-ix="steps" data-autoplay aria-labelledby="ix-const-title">
+<p class="ix-fig-title" id="ix-const-title">How one Common becomes a constellation</p>
+<p class="ix-fig-lead">Drag the slider to replay how the shared projects pile up.</p>
+<svg viewBox="0 0 340 240" role="img" aria-labelledby="ix-const-svg">
+<title id="ix-const-svg">Common is joined by DataAccess with a circular reference, then split into Common.Core and Common.Utils, then surrounded by Shared, Shared.Models, SharedKernel and Company.Framework, ending in a Utils to Core to Utils cycle.</title>
+<defs>
+<marker id="ix-arrow-claret-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-claret"/></marker>
+</defs>
+<g data-step="5" class="is-on">
+<path class="e-line" d="M170 104 L170 38"/><path class="e-line" d="M200 104 L262 70"/><path class="e-line" d="M160 136 L163 196"/><path class="e-line" d="M205 136 L276 196"/>
+<path class="e-line" d="M108 46 L136 28"/><path class="e-line" d="M232 50 L204 30"/>
+</g>
+<g data-step="4" class="is-on">
+<path class="e-line" d="M125 112 L100 70"/><path class="e-line" d="M125 128 L100 170"/>
+</g>
+<g data-step="3" class="is-on">
+<path class="e-claret" d="M215 112 Q232 98 250 112" marker-end="url(#ix-arrow-claret-s)"/>
+<path class="e-claret" d="M250 128 Q232 142 215 128" marker-end="url(#ix-arrow-claret-s)"/>
+</g>
+<g data-step="6" class="is-on">
+<path class="e-claret" d="M36 72 Q24 120 36 168" marker-end="url(#ix-arrow-claret-s)"/>
+<path class="e-claret" d="M88 168 Q100 120 88 72" marker-end="url(#ix-arrow-claret-s)"/>
+<text class="t-claret" x="62" y="124" text-anchor="middle">cycle</text>
+</g>
+<g data-step="1" class="is-on"><rect class="n-old" x="125" y="104" width="90" height="32" rx="6"/><text class="t-on" x="170" y="124" text-anchor="middle">Common</text></g>
+<g data-step="2" class="is-on"><rect x="119" y="98" width="102" height="44" rx="9" fill="none" stroke="var(--ix-claret)" stroke-width="2"/><rect x="113" y="92" width="114" height="56" rx="12" fill="none" stroke="var(--ix-claret)" stroke-width="1" stroke-opacity=".5"/></g>
+<g data-step="3" class="is-on"><rect class="n-old" x="250" y="104" width="84" height="32" rx="6"/><text class="t-on" x="292" y="124" text-anchor="middle">DataAccess</text></g>
+<g data-step="4" class="is-on">
+<rect class="n-old" x="16" y="40" width="92" height="30" rx="6"/><text class="t-on" x="62" y="59" text-anchor="middle">Common.Core</text>
+<rect class="n-old" x="16" y="170" width="92" height="30" rx="6"/><text class="t-on" x="62" y="189" text-anchor="middle">Common.Utils</text>
+</g>
+<g data-step="5" class="is-on">
+<rect class="n-old" x="136" y="8" width="68" height="30" rx="6"/><text class="t-on" x="170" y="27" text-anchor="middle">Shared</text>
+<rect class="n-old" x="232" y="40" width="102" height="30" rx="6"/><text class="t-on" x="283" y="59" text-anchor="middle">Shared.Models</text>
+<rect class="n-old" x="116" y="196" width="94" height="30" rx="6"/><text class="t-on" x="163" y="215" text-anchor="middle">SharedKernel</text>
+<rect class="n-old" x="216" y="196" width="120" height="30" rx="6"/><text class="t-on" x="276" y="215" text-anchor="middle">Company.Framework</text>
+</g>
+</svg>
+<label for="ix-const-range">Stage</label>
+<input type="range" id="ix-const-range" min="1" max="6" step="1" value="6">
+<ol class="ix-steps-list">
+<li data-step="1" class="is-on"><strong>One shared library.</strong> <span class="ix-step-detail">A helper another feature needs too gets pulled into <code>Common</code>.</span></li>
+<li data-step="2" class="is-on"><strong>Gravity.</strong> <span class="ix-step-detail">Every new class drifts into it: the path of least resistance.</span></li>
+<li data-step="3" class="is-on"><strong>The first circular reference.</strong> <span class="ix-step-detail"><code>Common</code> wants to call into <code>DataAccess</code>, which already references <code>Common</code>. The compiler refuses.</span></li>
+<li data-step="4" class="is-on"><strong>The split.</strong> <span class="ix-step-detail">Someone spins off <code>Common.Core</code>, then <code>Common.Utils</code>.</span></li>
+<li data-step="5" class="is-on"><strong>A constellation.</strong> <span class="ix-step-detail"><code>Shared</code>, <code>Shared.Models</code>, <code>SharedKernel</code>, <code>Company.Framework</code>, all orbiting the solution.</span></li>
+<li data-step="6" class="is-on is-current"><strong>Dependency hell.</strong> <span class="ix-step-detail"><code>Utils → Core → Utils</code>. Merging two of them just makes the ball bigger.</span></li>
+</ol>
+</figure>

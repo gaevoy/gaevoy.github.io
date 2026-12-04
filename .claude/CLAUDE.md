@@ -29,7 +29,8 @@ There is no test or lint step — this is a static content site.
 ## Layout & include structure
 
 - `_layouts/`: `default.html` is the page shell (head, header/nav, footer, theme CSS) → `page.html` and `post.html` wrap content inside it.
-- `_includes/`: reusable fragments (`navigation.html`, `footer.html`, `header.html`, social links, `pagination.html`, `cookieconsent.html`, `blog-assistant.html`).
+- `_includes/`: reusable fragments (`navigation.html`, `footer.html`, `header.html`, social links, `pagination.html`, `cookieconsent.html`, `blog-assistant.html`, `post-comments.html` shared by both post layouts, `seo.html` with Open Graph + BlogPosting JSON-LD).
+- `_layouts/interactive.html`: opt-in post layout (`layout: interactive`) that keeps the same URL and text but adds a reading-progress bar, section nav, a Present (slides) mode and components from `_includes/ix/<slug>/`. Assets: `css/interactive.css`, `js/interactive.js`, optional per-post `css/ix/<slug>.css`. Use the `interactive-article` skill to convert a post.
 - Pages outside `_posts/` (e.g. `about-me/`, `index.html`, `tags/`, `contact.html`) are standalone Jekyll pages/collections.
 
 ## Theming (light/dark)

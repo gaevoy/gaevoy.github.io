@@ -1,0 +1,56 @@
+<figure class="ix-fig" data-ix="tabs" aria-labelledby="ix-cmp-title">
+<p class="ix-fig-title" id="ix-cmp-title">They compose: pick what runs inside an Impl</p>
+<div class="ix-seg" role="group" aria-label="Inside the Impl">
+<button type="button" data-tab="plain" aria-pressed="true">Plain service</button>
+<button type="button" data-tab="clean" aria-pressed="false">Clean / Onion</button>
+<button type="button" data-tab="hex" aria-pressed="false">Hexagonal</button>
+</div>
+<svg viewBox="0 0 340 236" role="img" aria-labelledby="ix-cmp-svg">
+<title id="ix-cmp-svg">A feature folder: other features depend only on its Contracts project at the edge, and the Impl project behind it can hold a plain service, Clean or Onion layers, or a Hexagonal core with ports and adapters, without changing the edge.</title>
+<defs>
+<marker id="ix-arrow-cmp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-mute"/></marker>
+</defs>
+<rect class="n-ghost" x="4" y="4" width="332" height="228" rx="10"/>
+<text class="t-mute" x="14" y="224">features/user/</text>
+<text class="t-mute" x="64" y="30" text-anchor="middle">other features</text>
+<path class="e-line" d="M64 38 L64 74" marker-end="url(#ix-arrow-cmp)"/>
+<rect class="n-contracts" x="14" y="76" width="100" height="84" rx="8"/>
+<text class="t-on" x="64" y="114" text-anchor="middle">Contracts</text>
+<text class="t-on ix-cmp-sub is-on" x="64" y="132" text-anchor="middle" data-show="plain clean">the boundary</text>
+<text class="t-on ix-cmp-sub" x="64" y="132" text-anchor="middle" data-show="hex">the port</text>
+<path class="e-line" d="M134 118 L118 118" marker-end="url(#ix-arrow-cmp)"/>
+<rect x="134" y="16" width="196" height="204" rx="10" fill="none" stroke="var(--ix-impl)" stroke-width="2"/>
+<text x="146" y="36" class="ix-cmp-impl">Impl</text>
+<g data-show="plain" class="is-on">
+<rect class="n-impl" x="172" y="96" width="120" height="44" rx="8"/>
+<text class="t-on" x="232" y="116" text-anchor="middle">UserService</text>
+<text class="t-on ix-cmp-sub" x="232" y="132" text-anchor="middle">internal sealed</text>
+</g>
+<g data-show="clean">
+<circle cx="232" cy="122" r="74" class="ix-ring ix-ring-1"/>
+<circle cx="232" cy="122" r="50" class="ix-ring ix-ring-2"/>
+<circle cx="232" cy="122" r="26" class="n-impl"/>
+<text class="t-on" x="232" y="126" text-anchor="middle">domain</text>
+<path class="e-line" d="M232 50 L232 92" marker-end="url(#ix-arrow-cmp)"/>
+<path class="e-line" d="M304 122 L262 122" marker-end="url(#ix-arrow-cmp)"/>
+<path class="e-line" d="M232 194 L232 152" marker-end="url(#ix-arrow-cmp)"/>
+<text class="t-mute" x="232" y="212" text-anchor="middle">dependencies point inward</text>
+</g>
+<g data-show="hex">
+<polygon class="n-impl" points="232,82 267,102 267,142 232,162 197,142 197,102"/>
+<text class="t-on" x="232" y="120" text-anchor="middle">domain</text>
+<text class="t-on" x="232" y="134" text-anchor="middle">core</text>
+<rect class="ix-port" x="224" y="74" width="16" height="16" rx="3"/>
+<rect class="ix-port" x="224" y="154" width="16" height="16" rx="3"/>
+<text class="t-mute" x="250" y="86">port</text>
+<text class="t-mute" x="250" y="166">port</text>
+<rect class="ix-adapter" x="192" y="44" width="80" height="22" rx="5"/><text class="t-ink" x="232" y="59" text-anchor="middle">adapter</text>
+<rect class="ix-adapter" x="192" y="178" width="80" height="22" rx="5"/><text class="t-ink" x="232" y="193" text-anchor="middle">adapter</text>
+<path class="e-line" d="M232 66 L232 74"/>
+<path class="e-line" d="M232 170 L232 178"/>
+</g>
+</svg>
+<p class="ix-note is-on" data-show="plain">The edge: other features only ever see the Contracts. Behind it, an <code>internal sealed</code> service is all you need.</p>
+<p class="ix-note" data-show="clean">If an Impl grows hairy, run Clean / Onion inside it: concentric layers, dependencies point inward to the domain. The edge does not change.</p>
+<p class="ix-note" data-show="hex">Hexagonal inside an Impl: a domain core with ports and adapters. The <code>*.Contracts</code> project is already the port, applied per feature.</p>
+</figure>
