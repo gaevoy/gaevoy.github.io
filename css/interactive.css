@@ -278,9 +278,7 @@ html:not(.ix-on) .ix-fig {
   .ix-on .site-header .measure {
     max-width: 1180px;
   }
-  .ix-on .ix-root ~ * {
-    max-width: 46rem;
-  }
+  /* comments (Giscus, Disqus) after the article use the full layout width */
   .ix-on .ix-body.ix-has-aside {
     display: grid;
     grid-template-columns: minmax(0, 46rem) minmax(320px, 1fr);
