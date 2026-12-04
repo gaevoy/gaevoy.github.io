@@ -1,0 +1,22 @@
+<figure class="ix-fig ix-up" data-ix="tabs" aria-labelledby="ix-q-title">
+<p class="ix-fig-title" id="ix-q-title">A report asks the raw store: which views show <code>total</code>?</p>
+<p class="ix-fig-lead">Example query over the three saved views from this post. Pick the field it reads.</p>
+<div class="ix-seg" role="group" aria-label="Field the query reads">
+<button type="button" data-tab="c" aria-pressed="false">columns</button>
+<button type="button" data-tab="vc" aria-pressed="false">visibleColumns</button>
+<button type="button" data-tab="lvc" aria-pressed="true">layout.visibleColumns</button>
+<button type="button" data-tab="all" aria-pressed="false">all three</button>
+</div>
+<ul class="ix-q">
+<li><span class="ix-ver">V1</span><span class="ix-q-main"><code class="ix-q-key">orders:default</code><code class="ix-q-field">columns: id, total, createdAt</code></span><span class="ix-q-res is-found" data-show="c all">found</span><span class="ix-q-res is-missed is-on" data-show="vc lvc">missed</span></li>
+<li><span class="ix-ver ix-ver-v2">V2</span><span class="ix-q-main"><code class="ix-q-key">orders:finance</code><code class="ix-q-field">visibleColumns: id, total</code></span><span class="ix-q-res is-found" data-show="vc all">found</span><span class="ix-q-res is-missed is-on" data-show="c lvc">missed</span></li>
+<li><span class="ix-ver ix-ver-v3">V3</span><span class="ix-q-main"><code class="ix-q-key">orders:ops</code><code class="ix-q-field">layout.visibleColumns: id, status</code></span><span class="ix-q-res is-none is-on" data-show="c vc lvc all">no total</span></li>
+</ul>
+<div aria-live="polite">
+<p class="ix-q-sum is-bad" data-show="c">The report says <strong>1 view</strong>. The answer is 2: it silently skipped <code>orders:finance</code>.</p>
+<p class="ix-q-sum is-bad" data-show="vc">The report says <strong>1 view</strong>. The answer is 2: it silently skipped <code>orders:default</code>.</p>
+<p class="ix-q-sum is-bad is-on" data-show="lvc">The report says <strong>0 views</strong>. The answer is 2: reading only the latest shape skips both older blobs.</p>
+<p class="ix-q-sum is-good" data-show="all">The report says <strong>2 views</strong>. Right, because it understands all three shapes.</p>
+</div>
+<p class="ix-note">Upcasting runs in the client, so it can't help a database that's asked to search those shapes directly.</p>
+</figure>

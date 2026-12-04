@@ -38,7 +38,10 @@
       });
     });
 
-    /* Two-column grid: each component sits beside the text it follows, sticky until the next one */
+    /* Two-column grid: each component sits beside the text it follows, sticky until the next one.
+       Each component goes into an .ix-aside box spanning its grid rows: sticky never leaves its
+       parent box, so without it a component stays stuck for the whole section and the next one
+       slides over it. Text rows are .ix-body > :not(.ix-fig):not(.ix-aside). */
     root.querySelectorAll('.ix-body').forEach((box) => {
       const kids = Array.from(box.children);
       if (!kids.some((k) => k.classList.contains('ix-fig'))) return;
@@ -59,7 +62,11 @@
         let end = next ? next.start : textRows + 1;
         if (end <= f.start) end = f.start + 1;
         if (next && next.start < end) next.start = end;
-        f.el.style.gridRow = f.start + ' / ' + end;
+        const aside = document.createElement('div');
+        aside.className = 'ix-aside';
+        aside.style.gridRow = f.start + ' / ' + end;
+        f.el.before(aside);
+        aside.append(f.el);
       });
     });
 
@@ -136,7 +143,7 @@
     /* View switch: keep the paragraph the reader is on at the same place on screen */
     const anchor = () => {
       const line = isOn() ? bar.offsetHeight : 0;
-      const items = article.querySelectorAll('.ix-section > .post-header, .ix-body > :not(.ix-fig)');
+      const items = article.querySelectorAll('.ix-section > .post-header, .ix-body > :not(.ix-fig):not(.ix-aside)');
       let partial = null;
       for (const el of items) {
         const r = el.getBoundingClientRect();

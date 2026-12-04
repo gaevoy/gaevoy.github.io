@@ -55,6 +55,7 @@ body.dark {
 /* ---------- Classic view: interactive parts are not shown ---------- */
 html:not(.ix-on) .ix-toc,
 html:not(.ix-on) .ix-fig,
+html:not(.ix-on) .ix-aside,
 html:not(.ix-on) .ix-brand,
 html:not(.ix-on) .ix-progress {
   display: none !important;
@@ -409,11 +410,15 @@ html:not(.ix-on) .ix-progress {
     grid-column: 1;
     min-width: 0;
   }
-  .ix-on .ix-body.ix-has-aside > .ix-fig {
+  /* .ix-aside (added by JS) spans the component's rows, so it is sticky only beside its own text */
+  .ix-on .ix-body.ix-has-aside > .ix-aside {
     grid-column: 2;
+    align-self: stretch;
+    max-width: none;
+  }
+  .ix-on .ix-aside > .ix-fig {
     position: sticky;
     top: calc(var(--ix-bar-h) + 16px);
-    max-width: none;
     margin: 1.5rem 0 0;
   }
 }

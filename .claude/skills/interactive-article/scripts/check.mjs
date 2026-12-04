@@ -146,7 +146,7 @@ for (const vp of viewports) {
     const probe = () => page.evaluate(() => {
       const bar = document.querySelector('.ix-bar');
       const line = document.documentElement.classList.contains('ix-on') ? bar.offsetHeight : 0;
-      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig)')).find((e) => e.getBoundingClientRect().top >= line);
+      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig):not(.ix-aside)')).find((e) => e.getBoundingClientRect().top >= line);
       return { text: el.textContent.trim().slice(0, 40), top: Math.round(el.getBoundingClientRect().top) };
     });
     const atClassic = await probe();
@@ -160,7 +160,7 @@ for (const vp of viewports) {
     await switchTo('interactive');
     if ((await view()) !== 'interactive') report(where('switch'), 'Interactive button did not switch view');
     const atOn = await page.evaluate((t) => {
-      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig)')).find((e) => e.textContent.trim().startsWith(t));
+      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig):not(.ix-aside)')).find((e) => e.textContent.trim().startsWith(t));
       return el ? Math.round(el.getBoundingClientRect().top) : null;
     }, atClassic.text);
     if (atOn === null || Math.abs(atOn - Math.max(atClassic.top, 64)) > 40) report(where('switch'), `reader lost their place: "${atClassic.text}" moved from y=${atClassic.top} to y=${atOn}`);
@@ -231,7 +231,7 @@ for (const vp of viewports) {
     await switchTo('classic');
     if ((await view()) !== 'classic') report(where('switch back'), 'Classic button did not switch view');
     const atClassic2 = await page.evaluate((t) => {
-      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig)')).find((e) => e.textContent.trim().startsWith(t));
+      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig):not(.ix-aside)')).find((e) => e.textContent.trim().startsWith(t));
       return el ? Math.round(el.getBoundingClientRect().top) : null;
     }, atOn2.text);
     if (atClassic2 === null || Math.abs(atClassic2 - atOn2.top) > 40) report(where('switch back'), `reader lost their place: "${atOn2.text}" moved from y=${atOn2.top} to y=${atClassic2}`);

@@ -1,0 +1,17 @@
+<figure class="ix-fig ix-mr ix-gc" data-ix="tabs" data-current="auto" aria-labelledby="ix-gc-title">
+<p class="ix-fig-title" id="ix-gc-title">Where did Rollup put the container?</p>
+<p class="ix-fig-lead">Open the root page and look at what downloads.</p>
+<div class="ix-seg" role="group" aria-label="Chunking">
+<button type="button" data-tab="auto" aria-pressed="true">Rollup decides</button>
+<button type="button" data-tab="rule" aria-pressed="false">A manualChunks rule</button>
+</div>
+<ul class="ix-gc-chunks">
+<li class="ix-gc-chunk is-dl"><span class="ix-gc-name">main chunk</span><span class="ix-gc-has">app</span><span class="ix-gc-dl">downloaded</span></li>
+<li class="ix-gc-chunk is-dl is-container" data-show="rule"><span class="ix-gc-name">container</span><span class="ix-gc-has"><code>@gaev/container</code></span><span class="ix-gc-dl">downloaded</span></li>
+<li class="ix-gc-chunk is-user"><span class="ix-gc-name">user-impl</span><span class="ix-gc-has">the whole User feature<span class="ix-gc-stow is-on" data-show="auto"> + <code>@gaev/container</code></span></span><span class="ix-gc-dl is-bad is-on" data-show="auto">downloaded</span></li>
+<li class="ix-gc-chunk"><span class="ix-gc-name">currency-impl</span><span class="ix-gc-has">the Currency feature</span></li>
+<li class="ix-gc-chunk"><span class="ix-gc-name">dashboard-impl</span><span class="ix-gc-has">the Dashboard feature</span></li>
+</ul>
+<p class="ix-note is-on" data-show="auto"><span class="ix-badge is-blocked">Every route pays</span> The app can't start without the container, so it loads <code>user-impl</code>: the User feature downloads even on pages that never use it.</p>
+<p class="ix-note" data-show="rule"><span class="ix-badge is-allowed">Zero feature code</span> The container lives in its own chunk, shared by everyone, and the root page downloads no feature at all.</p>
+</figure>

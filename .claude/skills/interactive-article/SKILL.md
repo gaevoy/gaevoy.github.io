@@ -206,6 +206,13 @@ Skip components for sections that are already lists of links or takeaways.
 - `100vw` widths cause sideways scroll (scrollbar width). Full-bleed backgrounds use
   `border-image` outset or a box-shadow + clip-path (bottom nav only); layout widths use
   `100cqw` (`.post` is a size container for this layout).
+- `position: sticky` never leaves the element's parent box, and a grid item's parent is the
+  whole section, not its grid rows. So `js/interactive.js` wraps each component in an
+  `.ix-aside` box spanning its rows; without it, the first component of a section stays
+  stuck to the end and the next one slides over it. Select text rows with
+  `.ix-body > :not(.ix-fig):not(.ix-aside)`. A component taller than the text beside it
+  stretches its rows and leaves a gap in the text column: include it a paragraph earlier
+  or make it shorter.
 - Mermaid, Font Awesome and the comment widgets load from CDNs that the sandbox blocks: the
   Mermaid source shows as code, and icon links (like `.theme-switcher`) have zero size, so
   click them with `el.click()` in `page.evaluate`, not `page.click`.

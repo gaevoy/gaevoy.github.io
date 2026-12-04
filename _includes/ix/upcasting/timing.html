@@ -1,0 +1,71 @@
+<figure class="ix-fig ix-up ix-tm" data-ix="tabs" aria-labelledby="ix-tm-title">
+<p class="ix-fig-title" id="ix-tm-title">When should the SQL script run?</p>
+<p class="ix-fig-lead">You rename <code>columns</code> to <code>visibleColumns</code>, and a backend developer rewrites every stored blob. Pick the moment.</p>
+<div class="ix-seg" role="group" aria-label="When the SQL script runs">
+<button type="button" data-tab="early" aria-pressed="true">Early</button>
+<button type="button" data-tab="sync" aria-pressed="false">On release</button>
+<button type="button" data-tab="late" aria-pressed="false">Late</button>
+<button type="button" data-tab="never" aria-pressed="false">Never</button>
+</div>
+<svg viewBox="0 0 340 154" role="img" aria-labelledby="ix-tm-svg">
+<title id="ix-tm-svg">Timeline with two lanes. The live frontend switches from reading columns to reading visibleColumns at your release. The stored blobs switch from columns to visibleColumns when the SQL script runs. Wherever the two lanes disagree, the app breaks. Without a script, the blobs keep columns and the new app upcasts them as it reads.</title>
+<defs>
+<marker id="ix-tm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-mute"/></marker>
+<marker id="ix-tm-arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-teal"/></marker>
+</defs>
+<g data-show="early" class="is-on"><rect class="ix-tm-zone" x="100" y="16" width="70" height="90" rx="4"/></g>
+<g data-show="sync"><rect class="ix-tm-window" x="150" y="16" width="40" height="90" rx="4"/></g>
+<g data-show="late"><rect class="ix-tm-zone" x="170" y="16" width="66" height="90" rx="4"/></g>
+<path class="ix-tm-release" d="M170 16 V106"/>
+<text class="t-mute" x="8" y="12">live frontend</text>
+<text class="t-mute" x="170" y="10" text-anchor="middle">release</text>
+<rect class="n-v1" x="8" y="18" width="160" height="28" rx="6"/>
+<text class="t-acc" x="88" y="36" text-anchor="middle">old app: columns</text>
+<rect class="n-v3" x="172" y="18" width="160" height="28" rx="6"/>
+<text class="t-acc" x="252" y="36" text-anchor="middle">new app: visibleColumns</text>
+<text class="t-mute" x="8" y="66">stored blobs</text>
+<g data-show="early" class="is-on">
+<text class="t-claret" x="135" y="62" text-anchor="middle">mismatch</text>
+<rect class="n-v1" x="8" y="74" width="90" height="28" rx="6"/>
+<text class="t-acc" x="53" y="92" text-anchor="middle">columns</text>
+<rect class="n-v3" x="102" y="74" width="230" height="28" rx="6"/>
+<text class="t-acc" x="217" y="92" text-anchor="middle">visibleColumns</text>
+<path class="ix-fill-ink" d="M100 106 l-6 9 h12z"/>
+<text class="t-ink" x="100" y="128" text-anchor="middle">SQL script</text>
+</g>
+<g data-show="sync">
+<text class="t-mute" x="194" y="63">maintenance window</text>
+<rect class="n-v1" x="8" y="74" width="160" height="28" rx="6"/>
+<text class="t-acc" x="88" y="92" text-anchor="middle">columns</text>
+<rect class="n-v3" x="172" y="74" width="160" height="28" rx="6"/>
+<text class="t-acc" x="252" y="92" text-anchor="middle">visibleColumns</text>
+<path class="ix-fill-ink" d="M170 106 l-6 9 h12z"/>
+<text class="t-ink" x="170" y="128" text-anchor="middle">SQL script</text>
+</g>
+<g data-show="late">
+<text class="t-claret" x="203" y="62" text-anchor="middle">mismatch</text>
+<rect class="n-v1" x="8" y="74" width="226" height="28" rx="6"/>
+<text class="t-acc" x="121" y="92" text-anchor="middle">columns</text>
+<rect class="n-v3" x="238" y="74" width="94" height="28" rx="6"/>
+<text class="t-acc" x="285" y="92" text-anchor="middle">visibleColumns</text>
+<path class="ix-fill-ink" d="M236 106 l-6 9 h12z"/>
+<text class="t-ink" x="236" y="128" text-anchor="middle">SQL script</text>
+</g>
+<g data-show="never">
+<rect class="n-v1" x="8" y="74" width="324" height="28" rx="6"/>
+<text class="t-acc" x="100" y="92" text-anchor="middle">columns, exactly as written</text>
+<path class="e-teal" d="M300 72 V50" marker-end="url(#ix-tm-arrow-teal)"/>
+<text class="t-teal" x="292" y="65" text-anchor="end">upcast on read</text>
+<text class="t-mute" x="252" y="128" text-anchor="middle">no SQL script</text>
+</g>
+<path class="e-line" d="M8 140 H326" marker-end="url(#ix-tm-arrow)"/>
+<path class="e-line" d="M170 135 V145"/>
+<text class="t-mute" x="332" y="152" text-anchor="end">time</text>
+</svg>
+<div class="ix-tm-verdict" aria-live="polite">
+<p class="ix-note is-on" data-show="early"><span class="ix-badge is-blocked">Production breaks</span> The blobs already say <code>visibleColumns</code>, but the old frontend is still live and still reads <code>columns</code>.</p>
+<p class="ix-note" data-show="sync"><span class="ix-badge is-old">Works, at a price</span> A backend developer, a SQL script and a maintenance window, all timed with your release. For a field rename.</p>
+<p class="ix-note" data-show="late"><span class="ix-badge is-blocked">New code chokes</span> The release ships first, and the new frontend looks for <code>visibleColumns</code> in blobs that still say <code>columns</code>.</p>
+<p class="ix-note" data-show="never"><span class="ix-badge is-allowed">Nothing to time</span> Leave every blob as it was written, and let the new app upcast old shapes as it reads. That is the Solution below.</p>
+</div>
+</figure>

@@ -1,0 +1,39 @@
+<figure class="ix-fig ix-mr ix-gd" data-ix="tabs" aria-labelledby="ix-gd-title">
+<p class="ix-fig-title" id="ix-gd-title">Try to cross the boundary</p>
+<p class="ix-fig-lead">Pick an import to add. The errors are the demo's own <code>ARCH_*</code> rules.</p>
+<div class="ix-seg" role="group" aria-label="Import to add">
+<button type="button" data-tab="ok" aria-pressed="false">Use a contract</button>
+<button type="button" data-tab="impl" aria-pressed="true">Grab another impl</button>
+<button type="button" data-tab="react" aria-pressed="false">React in a contract</button>
+<button type="button" data-tab="app" aria-pressed="false">Impl in the app</button>
+</div>
+<div class="ix-gd-editor">
+<div class="ix-gd-case" data-show="ok">
+<p class="ix-gd-file">dashboard-impl/src/DashboardWidget.tsx</p>
+<p class="ix-gd-code"><code>import { USER_AVATAR } from '@gaev/user-contract';</code></p>
+<p class="ix-gd-msg is-clean">No problems</p>
+</div>
+<div class="ix-gd-case is-on" data-show="impl">
+<p class="ix-gd-file">user-impl/src/UserService.ts</p>
+<p class="ix-gd-code"><code>import { CurrencyService } from <span class="ix-gd-bad">'@gaev/currency-impl'</span>;</code></p>
+<p class="ix-gd-msg"><b>ARCH_IMP_1</b> Impl packages must not import other impl packages. Use the container for cross-feature dependencies.</p>
+</div>
+<div class="ix-gd-case" data-show="react">
+<p class="ix-gd-file">user-contract/src/UserAvatarProps.ts</p>
+<p class="ix-gd-code"><code>import type { FC } from <span class="ix-gd-bad">'react'</span>;</code></p>
+<p class="ix-gd-msg"><b>ARCH_CON_2</b> Contract packages must not import React. Use plain TypeScript types.</p>
+</div>
+<div class="ix-gd-case" data-show="app">
+<p class="ix-gd-file">app/src/App.tsx</p>
+<p class="ix-gd-code"><code>import <span class="ix-gd-bad">'@gaev/user-impl'</span>;</code></p>
+<p class="ix-gd-msg"><b>ARCH_APP_1</b> App must not statically import impl packages. Use dynamic import() in bootstrap.ts.</p>
+</div>
+</div>
+<label class="ix-gd-ci" for="ix-gd-ci"><input type="checkbox" id="ix-gd-ci" checked><span class="ix-gd-switch" aria-hidden="true"></span><span>CI runs <code>npm run lint</code></span></label>
+<div class="ix-gd-verdicts" aria-live="polite">
+<p class="ix-note" data-show="ok"><span class="ix-badge is-allowed">Allowed</span> The front door: a feature reaches another feature through its contract, then resolves the symbol from the container.</p>
+<p class="ix-note is-on" data-show="impl"><span class="ix-gd-if-on"><span class="ix-badge is-allowed">Boundary holds</span> CI fails on the lint error. And <code>currency-impl</code>'s <code>index.ts</code> exports nothing anyway: there's no name to import.</span><span class="ix-gd-if-off"><span class="ix-badge is-allowed">Still holds</span> Even without lint, <code>currency-impl</code>'s <code>index.ts</code> exports nothing: there's no <code>CurrencyService</code> to import.</span></p>
+<p class="ix-note" data-show="react"><span class="ix-gd-if-on"><span class="ix-badge is-allowed">Boundary holds</span> CI fails on the lint error, so the contract stays a plain description that any test can check without a renderer.</span><span class="ix-gd-if-off"><span class="ix-badge is-blocked">Crosses the boundary</span> The squiggle is still in the editor, but nothing fails the build. The rule is written down; no machine is checking it.</span></p>
+<p class="ix-note" data-show="app"><span class="ix-gd-if-on"><span class="ix-badge is-allowed">Boundary holds</span> CI fails on the lint error. Only <code>bootstrap.ts</code> may name an impl, and only inside <code>() =&gt; import(...)</code>.</span><span class="ix-gd-if-off"><span class="ix-badge is-blocked">Crosses the boundary</span> The build passes, and <code>user-impl</code> now loads with the app on every page: the code split collapses, and nothing tells you.</span></p>
+</div>
+</figure>

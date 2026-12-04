@@ -2,7 +2,11 @@
 published: true
 title: "Contract-First Modular Frontend: Enforcing Boundaries in React"
 description: How to stop your shared/utils folder from becoming a dumping ground — split a React app by business feature, expose contracts only, and let npm workspaces plus ESLint hold the boundary.
-layout: post
+layout: interactive
+ix_labels: ["shared/ black hole", "Feature contracts"]
+ix_nav: ["Intro", "Problem", "Solution", "Compare", "Gotcha", "Takeaways", "Links"]
+ix_css: /css/ix/modular-react.css?v=1
+image: /img/modular-arch/modular-react-frontend.png
 tags: [react, typescript, frontend, architecture, modular-monolith, solid, vite]
 comments: true
 giscus_comments: true
@@ -26,11 +30,15 @@ Two costs show up as it grows:
 - **Cognitive load.** Everything imports from `shared/`, and `shared/` slowly imports from everything. The dependency graph stops being a tree and becomes a hairball.
 - **Ownership.** "Shared" means everyone owns it, which in practice means nobody does. There's no name to put in `CODEOWNERS`.
 
+{% include ix/modular-react/tree.html %}
+
 That part isn't specific to React. But a few things make it *worse* on the frontend:
 
 - **Every tutorial teaches package-by-layer.** `components/`, `hooks/`, `services/`, `utils/` is the default shape of `src/`. A single "user" feature gets smeared across five folders, none of which is actually *about* users. The dumping ground isn't an accident — it's the scaffold you started from.
 - **Nothing physically stops an import.** TypeScript has no package-private visibility. `import { UserService } from '../../features/user/UserService'` compiles and ships. "Don't import that" is a code-review opinion, not a rule the machine enforces. (Barrel `index.ts` files don't help either — they re-export everything and break tree-shaking; [tkdodo explains why](https://tkdodo.eu/blog/please-stop-using-barrel-files){:target="_blank"}.)
 - **Coupling has a runtime price.** This is the one that stings. You set up a clean `React.lazy` code split, feel good about it, and then months later someone adds one innocent static import from a shared module. The split quietly collapses back into the main chunk. The build passes, the tests pass, nobody notices — the only symptom is a slightly bigger download.
+
+{% include ix/modular-react/collapse.html %}
 
 The fix for all of it is one change of axis: **organize by business feature, not by technical layer** — and put a boundary around each feature strong enough that the bundler respects it too.
 
@@ -49,6 +57,8 @@ The [demo](https://github.com/gaevoy/gaev-modular-arch/tree/main/react){:target=
 | `*-contract` | none | interfaces, props types, hook types, IoC symbols |
 | `*-impl` | own contract + other contracts + container | services, components, hooks, `register.ts` |
 | `@gaev/app` | container + all contracts | `bootstrap.ts`, `App.tsx` |
+
+{% include ix/modular-react/rules.html %}
 
 The whole architecture falls out of that table. Solid arrows are static, build-time dependencies; dashed arrows are lazy runtime loads through a dynamic `import()`:
 
@@ -214,6 +224,8 @@ export function App() {
 
 When you hit `/dashboard`, `resolveAsync(DASHBOARD_PAGE)` fetches the `dashboard-impl` chunk on demand, `React.lazy` renders it once it lands, and `<Suspense>` covers the wait. The app never names the page component or its file — it only ever holds the symbol.
 
+{% include ix/modular-react/journey.html %}
+
 ### The boundary protects the code split — it doesn't create it
 
 This is the payoff, and it's worth being precise about. **The architecture doesn't produce the code splitting. It protects it.** Three separate things line up:
@@ -235,6 +247,8 @@ None of this holds by good intentions. Two mechanisms keep it honest:
 - **The workspace dependency graph** (the strong one). `user-impl`'s `package.json` simply doesn't list a currency package, so an import from `@gaev/currency-impl` has nothing to resolve to. You can't import what isn't there.
 - **ESLint.** A set of `ARCH_*` rules enforce the rest — catching things like "a contract must not import React" or "app must not statically import an impl". The rule IDs show up right in the editor's error message, and the [full set is in the repo](https://github.com/gaevoy/gaev-modular-arch/blob/main/react/eslint.config.js){:target="_blank"}.
 
+{% include ix/modular-react/guards.html %}
+
 Be straight about the guarantee, though: `tsc` will happily compile a deep relative import into another feature's impl — nothing in the *language* refuses it. What holds the line is the workspace graph plus ESLint, and that only works if `npm run lint` actually runs in CI. If it doesn't, nothing fails the build when someone crosses the boundary — the rule is still written down, but no machine is checking it anymore.
 
 ## How this compares
@@ -255,6 +269,8 @@ These compose more than they compete — Feature-Sliced Design answers *how do I
 ## One gotcha worth the whole section
 
 **Rollup can hide your container inside a feature chunk.** The container is shared by everyone, so it should live in its own chunk. But unless you tell Rollup that explicitly (with a `manualChunks` rule), it may tuck `@gaev/container` inside one of the feature chunks — usually `user-impl`. Now the app can't start without loading that feature, so the whole User feature downloads on every route, even ones that never use it. The architecture was correct; the bundler quietly worked around it.
+
+{% include ix/modular-react/gotcha.html %}
 
 That's the real lesson, and it's the frontend's version of the whole post: **the boundary isn't done until you've checked what actually shipped.**
 
