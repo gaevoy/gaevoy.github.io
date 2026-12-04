@@ -1,36 +1,32 @@
-/* Interactive article: reading progress, section nav, reveal, Present mode, components.
-   Loaded last in <body> by _layouts/default.html for layout: interactive.
-   It never adds article text: it only toggles classes and attributes on server-rendered HTML. */
+/* Interactive article: two views of the same server-rendered HTML.
+   Classic (default) looks exactly like layout: post; Interactive (html.ix-on) adds the
+   progress bar, section nav, reveal and components. The reader's choice is kept in
+   localStorage["article-view"]; ?view=interactive|classic overrides it for one visit
+   (applied early by the inline script in _layouts/default.html).
+   This script never adds article text: it only toggles classes and attributes. */
 {
   const root = document.querySelector('[data-ix-root]');
   if (root) {
     const doc = document.documentElement;
     const body = document.body;
+    const KEY = 'article-view';
     doc.classList.add('ix-js');
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const bar = root.querySelector('.ix-bar');
-    const deck = root.querySelector('.ix-deck');
-    const slides = Array.from(deck.children).filter((el) => el.classList.contains('ix-slide'));
-    const nav = root.querySelector('.ix-sections');
-    const track = nav.querySelector('.ix-sections-track');
-    const links = Array.from(nav.querySelectorAll('a'));
-    const modeBtn = bar.querySelector('.ix-mode');
-    const prevBtn = bar.querySelector('.ix-prev');
-    const nextBtn = bar.querySelector('.ix-next');
-    const countNow = bar.querySelector('.ix-count-now');
+    const article = root.querySelector('.ix-article');
+    const sections = Array.from(article.children).filter((el) => el.classList.contains('ix-section'));
+    const toc = root.querySelector('.ix-toc');
+    const track = toc.querySelector('.ix-toc-track');
+    const links = Array.from(toc.querySelectorAll('a'));
     const fill = bar.querySelector('.ix-fill');
-    const last = slides.length - 1;
+    const switches = Array.from(root.querySelectorAll('.ix-switch'));
     let current = -1;
 
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
     const behavior = () => (reduce.matches ? 'auto' : 'smooth');
-    const isPresent = () => doc.classList.contains('ix-present');
-
-    const measure = () => {
-      body.style.setProperty('--ix-bar-h', bar.offsetHeight + 'px');
-      body.style.setProperty('--ix-nav-h', nav.offsetHeight + 'px');
-    };
+    const isOn = () => doc.classList.contains('ix-on');
+    const measure = () => body.style.setProperty('--ix-bar-h', bar.offsetHeight + 'px');
 
     /* Tables: label cells so they can stack into rows on phones */
     root.querySelectorAll('.ix-body table').forEach((table) => {
@@ -67,30 +63,34 @@
       });
     });
 
-    /* Reveal sections as they enter the viewport; visible by default, once revealed stays revealed */
+    /* Reveal sections as they enter the viewport (interactive view only); once revealed, stays revealed */
     const reveal = (s) => s.classList.remove('ix-pending');
-    let revealer = null;
-    if (!reduce.matches && 'IntersectionObserver' in window) {
-      revealer = new IntersectionObserver((entries) => {
+    const revealer = !reduce.matches && 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             reveal(e.target);
             revealer.unobserve(e.target);
           }
         });
-      }, { rootMargin: '0px 0px -12% 0px' });
-      slides.forEach((s) => {
-        s.querySelectorAll(':scope > .post-header, :scope > .ix-body > *').forEach((el, i) => {
-          el.style.setProperty('--ix-i', Math.min(i, 8));
-        });
+      }, { rootMargin: '0px 0px -12% 0px' })
+      : null;
+    sections.forEach((s) => {
+      s.querySelectorAll(':scope > .post-header, :scope > .ix-body > *').forEach((el, i) => {
+        el.style.setProperty('--ix-i', Math.min(i, 8));
+      });
+    });
+    const armReveal = () => {
+      if (!revealer) return;
+      sections.forEach((s) => {
         if (s.getBoundingClientRect().top > window.innerHeight * 0.88) {
           s.classList.add('ix-pending');
           revealer.observe(s);
         }
       });
-    }
+    };
 
-    /* Current section */
+    /* Current section and progress */
     const setCurrent = (i) => {
       if (i === current) return;
       current = i;
@@ -98,10 +98,6 @@
         if (k === i) a.setAttribute('aria-current', 'true');
         else a.removeAttribute('aria-current');
       });
-      slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
-      countNow.textContent = String(i + 1);
-      prevBtn.disabled = i === 0;
-      nextBtn.disabled = i === last;
       const a = links[i];
       if (a) {
         const left = a.offsetLeft - track.offsetLeft;
@@ -111,32 +107,22 @@
         }
       }
     };
-
     const readingIndex = () => {
       const line = bar.offsetHeight + window.innerHeight * 0.3;
       let idx = 0;
-      slides.forEach((s, i) => {
+      sections.forEach((s, i) => {
         if (s.getBoundingClientRect().top <= line) idx = i;
       });
       return idx;
     };
-    const presentIndex = () => clamp(Math.round(deck.scrollLeft / Math.max(1, deck.clientWidth)), 0, last);
-
     const update = () => {
-      let p;
-      if (isPresent()) {
-        setCurrent(presentIndex());
-        const max = deck.scrollWidth - deck.clientWidth;
-        p = max > 0 ? deck.scrollLeft / max : 0;
-      } else {
-        setCurrent(readingIndex());
-        const r = deck.getBoundingClientRect();
-        const span = r.height - window.innerHeight + bar.offsetHeight;
-        p = span > 0 ? (bar.offsetHeight - r.top) / span : 1;
-      }
+      if (!isOn()) return;
+      setCurrent(readingIndex());
+      const r = article.getBoundingClientRect();
+      const span = r.height - window.innerHeight + bar.offsetHeight;
+      const p = span > 0 ? (bar.offsetHeight - r.top) / span : 1;
       fill.style.setProperty('--ix-p', clamp(p, 0, 1).toFixed(4));
     };
-
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
@@ -147,73 +133,56 @@
       });
     };
 
-    /* Navigation */
-    const goTo = (i, smooth = true) => {
-      i = clamp(i, 0, last);
-      if (isPresent()) {
-        deck.scrollTo({ left: i * deck.clientWidth, behavior: smooth ? behavior() : 'auto' });
-      } else {
-        slides[i].scrollIntoView({ block: 'start', behavior: smooth ? behavior() : 'auto' });
+    /* View switch: keep the paragraph the reader is on at the same place on screen */
+    const anchor = () => {
+      const line = isOn() ? bar.offsetHeight : 0;
+      const items = article.querySelectorAll('.ix-section > .post-header, .ix-body > :not(.ix-fig)');
+      let partial = null;
+      for (const el of items) {
+        const r = el.getBoundingClientRect();
+        if (r.top >= line) return { el, top: r.top };       // first element starting on screen
+        if (!partial && r.bottom > line + 1) partial = { el, top: r.top };
+        if (r.top > window.innerHeight) break;
       }
+      return partial;
     };
-
-    const setMode = (present) => {
-      if (present === isPresent()) return;
-      const i = present ? readingIndex() : presentIndex();
-      doc.classList.toggle('ix-present', present);
-      modeBtn.setAttribute('aria-pressed', String(present));
-      modeBtn.textContent = present ? modeBtn.dataset.labelPresent : modeBtn.dataset.labelRead;
+    const syncSwitches = () => {
+      const on = isOn();
+      switches.forEach((sw) => sw.querySelectorAll('[data-view]').forEach((b) => {
+        b.setAttribute('aria-pressed', String((b.dataset.view === 'interactive') === on));
+      }));
+    };
+    const setView = (on, fromSwitch) => {
+      if (on === isOn()) return;
+      const a = anchor();
+      doc.classList.toggle('ix-on', on);
+      syncSwitches();
+      try { window.localStorage.setItem(KEY, on ? 'interactive' : 'classic'); } catch (e) { /* private mode */ }
       measure();
-      current = -1;
-      if (present) {
-        slides.forEach(reveal);
-        deck.scrollLeft = i * deck.clientWidth;
-        slides[i].scrollTop = 0;
-        deck.focus({ preventScroll: true });
-      } else {
-        slides.forEach((s) => { s.scrollTop = 0; });
-        slides[i].scrollIntoView({ block: 'start' });
+      if (a) {
+        const target = on ? Math.max(a.top, bar.offsetHeight + 8) : a.top;
+        window.scrollBy(0, a.el.getBoundingClientRect().top - target);
       }
-      setCurrent(i);
+      if (on) armReveal();
+      else sections.forEach(reveal);
+      // the clicked switch may have just been hidden: move focus to the visible one
+      if (fromSwitch) {
+        const visible = switches.find((sw) => sw.offsetParent !== null);
+        const btn = visible && visible.querySelector('[data-view="' + (on ? 'interactive' : 'classic') + '"]');
+        if (btn) btn.focus({ preventScroll: true });
+      }
+      current = -1;
       update();
     };
-
-    modeBtn.addEventListener('click', () => setMode(!isPresent()));
-    prevBtn.addEventListener('click', () => goTo(current - 1));
-    nextBtn.addEventListener('click', () => goTo(current + 1));
-
-    document.addEventListener('keydown', (e) => {
-      if (!isPresent() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable]')) return;
-      let i = null;
-      switch (e.key) {
-        case 'ArrowRight': case 'PageDown': i = current + 1; break;
-        case 'ArrowLeft': case 'PageUp': i = current - 1; break;
-        case 'Home': i = 0; break;
-        case 'End': i = last; break;
-        case 'Escape': e.preventDefault(); setMode(false); return;
-        default: return;
-      }
-      e.preventDefault();
-      goTo(i);
-    });
-
-    /* In-page links (section nav, #anchors in text) move the deck in Present mode */
-    root.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a || !isPresent()) return;
-      const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
-      const slide = target && target.closest('.ix-slide');
-      if (!slide) return;
-      e.preventDefault();
-      goTo(slides.indexOf(slide));
-    });
+    switches.forEach((sw) => sw.querySelectorAll('[data-view]').forEach((b) => {
+      b.addEventListener('click', () => setView(b.dataset.view === 'interactive', true));
+    }));
+    syncSwitches();
+    if (isOn()) armReveal();
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    deck.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', () => {
       measure();
-      if (isPresent() && current >= 0) deck.scrollLeft = current * deck.clientWidth;
       update();
     });
 

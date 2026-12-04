@@ -1,4 +1,4 @@
-// Headless checks for an interactive post: 1280x800 and 390x844, reading and Present mode,
+// Headless checks for an interactive post: 1280x800 and 390x844, Classic and Interactive view,
 // light and dark. Screenshots go to OUT_DIR; prints problems and exits 1 if any were found.
 // Usage: node check.mjs <site dir (jekyll build -d ...)> <post url path> [out dir]
 // Example: node check.mjs /tmp/site /2026/06/30/my-post.html /tmp/shots
@@ -36,33 +36,36 @@ const report = (where, msg) => problems.push(`[${where}] ${msg}`);
 // Layout checks that run inside the page.
 function audit() {
   const out = [];
-  const present = document.documentElement.classList.contains('ix-present');
+  const on = document.documentElement.classList.contains('ix-on');
   const vis = (el) => {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
-  if (!present && document.documentElement.scrollWidth > window.innerWidth + 1) {
+  if (document.documentElement.scrollWidth > window.innerWidth + 1) {
     out.push(`page scrolls sideways: scrollWidth ${document.documentElement.scrollWidth} > ${window.innerWidth}`);
   }
-  if (present) {
-    document.querySelectorAll('.ix-slide').forEach((s, i) => {
-      if (s.scrollWidth > s.clientWidth + 1) out.push(`slide ${i + 1} scrolls sideways (${s.scrollWidth} > ${s.clientWidth})`);
+  // Classic must look like a plain post: no bar, no section nav, no components
+  if (!on) {
+    document.querySelectorAll('.ix-bar, .ix-toc, .ix-fig').forEach((el) => {
+      if (vis(el)) out.push(`visible in Classic view: .${el.className.split(' ').join('.')}`);
     });
-    const cur = document.querySelector('.ix-slide.is-current');
-    if (!cur) out.push('no current slide in Present mode');
   }
   // Tap targets
-  document.querySelectorAll('.ix-root button, .ix-root select, .ix-sections a, .ix-root input[type=range]').forEach((el) => {
-    if (!vis(el) || (present && el.closest('.ix-slide:not(.is-current)'))) return; // dimmed slides are scaled down
+  document.querySelectorAll('.ix-root button, .ix-root select, .ix-toc a, .ix-root input[type=range]').forEach((el) => {
+    if (!vis(el)) return;
     const r = el.getBoundingClientRect();
     if (r.height < 43.5 || (el.tagName !== 'A' && el.tagName !== 'INPUT' && r.width < 43.5)) {
       out.push(`tap target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}"`);
     }
   });
   // Clipped text in controls and bar
-  document.querySelectorAll('.ix-bar *, .ix-sections a, .ix-fig button').forEach((el) => {
+  // Bar labels squeezed by their flex parent
+  document.querySelectorAll('.ix-progress-label').forEach((el) => {
+    if (vis(el) && el.getBoundingClientRect().right > el.parentElement.getBoundingClientRect().right + 1) out.push(`bar label cut off: "${el.textContent}"`);
+  });
+  document.querySelectorAll('.ix-bar *, .ix-toc a, .ix-fig button, .ix-switch button').forEach((el) => {
     if (vis(el) && el.children.length === 0 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') {
       out.push(`clipped text: "${el.textContent.trim().slice(0, 30)}"`);
     }
@@ -126,14 +129,44 @@ for (const vp of viewports) {
     });
     await page.goto(base + urlPath, { waitUntil: 'load' });
     await page.waitForTimeout(600);
-    for (const p of await page.evaluate(audit)) report(where('reading'), p);
-    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-reading-top.png`) });
-    // Middle of the article, components in view
-    const slides = await page.locator('.ix-slide').count();
-    await page.locator('.ix-slide').nth(Math.min(2, slides - 1)).evaluate((s) => s.scrollIntoView());
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-reading-mid.png`) });
-    for (const p of await page.evaluate(audit)) report(where('reading mid'), p);
+    const view = () => page.evaluate(() => (document.documentElement.classList.contains('ix-on') ? 'interactive' : 'classic'));
+    if ((await view()) !== 'classic') report(where('classic'), 'default view is not Classic');
+    for (const p of await page.evaluate(audit)) report(where('classic'), p);
+    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-classic-top.png`) });
+
+    // Switch views mid-article: the paragraph being read must stay roughly in place
+    const sections = await page.locator('.ix-section').count();
+    await page.locator('.ix-section').nth(Math.min(2, sections - 1)).evaluate((s) => window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY + 400));
+    await page.waitForTimeout(300);
+    const probe = () => page.evaluate(() => {
+      const bar = document.querySelector('.ix-bar');
+      const line = document.documentElement.classList.contains('ix-on') ? bar.offsetHeight : 0;
+      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig)')).find((e) => e.getBoundingClientRect().top >= line);
+      return { text: el.textContent.trim().slice(0, 40), top: Math.round(el.getBoundingClientRect().top) };
+    });
+    const atClassic = await probe();
+    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-classic-mid.png`) });
+    const switchTo = async (v) => {
+      // press the visible switch without scrolling to it, to test that the reader keeps their place
+      const btn = page.locator(`.ix-switch [data-view="${v}"]:visible`).first();
+      await btn.evaluate((b) => b.click());
+      await page.waitForTimeout(400);
+    };
+    await switchTo('interactive');
+    if ((await view()) !== 'interactive') report(where('switch'), 'Interactive button did not switch view');
+    const atOn = await page.evaluate((t) => {
+      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig)')).find((e) => e.textContent.trim().startsWith(t));
+      return el ? Math.round(el.getBoundingClientRect().top) : null;
+    }, atClassic.text);
+    if (atOn === null || Math.abs(atOn - Math.max(atClassic.top, 64)) > 40) report(where('switch'), `reader lost their place: "${atClassic.text}" moved from y=${atClassic.top} to y=${atOn}`);
+    const focused = await page.evaluate(() => document.activeElement?.dataset?.view);
+    if (focused !== 'interactive') report(where('switch'), `focus after switching is on "${focused}"`);
+    for (const p of await page.evaluate(audit)) report(where('interactive mid'), p);
+    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-interactive-mid.png`) });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    for (const p of await page.evaluate(audit)) report(where('interactive top'), p);
+    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-interactive-top.png`) });
 
     // Every component: screenshot, then exercise it
     const figs = page.locator('.ix-fig');
@@ -179,32 +212,21 @@ for (const vp of viewports) {
       });
       issues.forEach((m) => report(where(`fig ${k + 1}`), m));
     }
+    // The choice survives a reload, and the bar switch goes back to Classic
     await page.reload({ waitUntil: 'load' });
     await page.waitForTimeout(400);
-    await page.locator('.ix-slide').nth(Math.min(2, slides - 1)).evaluate((s) => s.scrollIntoView());
+    if ((await view()) !== 'interactive') report(where('reload'), 'Interactive view was not remembered');
+    await page.locator('.ix-section').nth(Math.min(2, sections - 1)).evaluate((s) => window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY + 400));
     await page.waitForTimeout(300);
-
-    // Present mode keeps the section, then walk the deck with the keyboard
-    const before = await page.evaluate(() => document.querySelector('.ix-sections a[aria-current]')?.textContent);
-    await page.click('.ix-mode');
-    await page.waitForTimeout(500);
-    const after = await page.evaluate(() => document.querySelector('.ix-sections a[aria-current]')?.textContent);
-    if (before !== after) report(where('present'), `section changed on mode switch: ${before} -> ${after}`);
-    for (const p of await page.evaluate(audit)) report(where('present'), p);
-    await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-present.png`) });
-    await page.keyboard.press('Home');
-    await page.waitForTimeout(300);
-    for (let i = 0; i < slides; i += 1) {
-      const count = await page.locator('.ix-count-now').textContent();
-      if (Number(count) !== i + 1) report(where('present'), `after ${i} x ArrowRight the counter shows ${count}`);
-      await page.screenshot({ path: join(outDir, `${vp.name}-${theme}-slide-${i + 1}.png`) });
-      await page.keyboard.press('ArrowRight');
-      await page.waitForTimeout(300);
-    }
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
-    const back = await page.evaluate(() => ({ present: document.documentElement.classList.contains('ix-present'), cur: document.querySelector('.ix-sections a[aria-current]')?.textContent }));
-    if (back.present) report(where('escape'), 'Esc did not leave Present mode');
+    const atOn2 = await probe();
+    await switchTo('classic');
+    if ((await view()) !== 'classic') report(where('switch back'), 'Classic button did not switch view');
+    const atClassic2 = await page.evaluate((t) => {
+      const el = Array.from(document.querySelectorAll('.ix-body > :not(.ix-fig)')).find((e) => e.textContent.trim().startsWith(t));
+      return el ? Math.round(el.getBoundingClientRect().top) : null;
+    }, atOn2.text);
+    if (atClassic2 === null || Math.abs(atClassic2 - atOn2.top) > 40) report(where('switch back'), `reader lost their place: "${atOn2.text}" moved from y=${atOn2.top} to y=${atClassic2}`);
+    for (const p of await page.evaluate(audit)) report(where('classic again'), p);
     await ctx.close();
   }
 }

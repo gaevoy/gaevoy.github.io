@@ -1,6 +1,6 @@
 ---
 name: interactive-article
-description: Turn an existing gaevoy.com post (Jekyll Markdown in _posts/) into an interactive article at the same URL with the same text - layout: interactive with a reading-progress bar, sticky section nav, an optional Present (slides) mode and 3-6 components built from the post's own facts. Use when asked to make a post interactive, add a Present/slides mode to a post, or build interactive diagrams/explainers for a post.
+description: Give an existing gaevoy.com post (Jekyll Markdown in _posts/) a second, interactive view at the same URL with the same text - layout: interactive with a Classic/Interactive switch (Classic is the default and looks like a normal post), and in the Interactive view a reading-progress bar, sticky section nav and 3-6 components built from the post's own facts. Use when asked to make a post interactive or build interactive diagrams/explainers for a post.
 ---
 
 # Interactive article (gaevoy.com)
@@ -8,8 +8,19 @@ description: Turn an existing gaevoy.com post (Jekyll Markdown in _posts/) into 
 An interactive post is the **same Markdown post** with `layout: interactive` and a few
 `{% include %}` lines. The layout splits the rendered Markdown into one `<section>` per H2
 on the server (Liquid), so the HTML holds every word and JavaScript only changes layout.
-Reading mode is the default; the **Present** button turns the sections into a horizontal
-slide deck on the same URL.
+
+One page, two views, toggled by a **Classic / Interactive** switch:
+
+- **Classic** (default, and the only view without JS): looks exactly like `layout: post`.
+  The switch sits under the post header; nothing else is added.
+- **Interactive** (`html.ix-on`): sticky bar with progress and the switch, sticky section
+  nav at the bottom, reveal-on-scroll, components, two columns from 1100px.
+
+The reader's choice is stored in `localStorage["article-view"]` and applies to every
+interactive post; `?view=interactive` or `?view=classic` overrides it for one visit. An
+inline script in `default.html` applies it before first paint. Switching keeps the
+paragraph being read in the same place on screen. Labels can be renamed in `_config.yml`:
+`ix_view_labels: [Classic, Interactive]`.
 
 Worked example: `_posts/2026-06-30-modular-monolith-dotnet-enforcing-boundaries-dependency-inversion.md`
 with its components in `_includes/ix/modular-monolith/` and CSS in `css/ix/modular-monolith.css`.
@@ -18,19 +29,19 @@ with its components in `_includes/ix/modular-monolith/` and CSS in `css/ix/modul
 
 | File | Role |
 |---|---|
-| `_layouts/interactive.html` | Wraps `layout: default`; H1 + meta + tags, one `<section>` per H2, sticky bar, bottom section nav, comments |
-| `css/interactive.css` | Tokens (light + `body.dark`), bar, nav, reveal, 2-column grid, Present mode, component primitives |
-| `js/interactive.js` | Progress, current section, reveal, Present mode + keys, table labels, generic components (`data-ix`) |
+| `_layouts/interactive.html` | Wraps `layout: default`; H1 + meta + tags, view switch, one `<section>` per H2, sticky bar, bottom section nav, comments |
+| `css/interactive.css` | Tokens (light + `body.dark`), switch, bar, nav, reveal, 2-column grid, component primitives; all interactive rules under `.ix-on` |
+| `js/interactive.js` | View switch, progress, current section, reveal, table labels, generic components (`data-ix`) |
 | `_includes/seo.html` | Open Graph + BlogPosting JSON-LD for every post (in `default.html` head) |
 | `_includes/post-comments.html` | Giscus/Disqus block shared by `post` and `interactive` layouts |
 | `scripts/seo-diff.mjs` | Before/after parity check with JavaScript disabled |
-| `scripts/check.mjs` | Headless checks + screenshots at 1280x800 and 390x844, both modes, both themes |
+| `scripts/check.mjs` | Headless checks + screenshots at 1280x800 and 390x844, both views, both themes |
 
 Bump `?v=N` on `interactive.css` / `interactive.js` in `_layouts/default.html` when you change them.
 
 ## Workflow
 
-1. **Read the post** in full. List its H2s (each becomes a slide) and the facts that a
+1. **Read the post** in full. List its H2s (each becomes a section in the nav) and the facts that a
    component could make clearer. If the post has no H2s, or which components fit is a real
    judgement call, ask the user before building.
 2. **Baseline first**, before editing anything (the post still has `layout: post`):
@@ -61,7 +72,7 @@ Bump `?v=N` on `interactive.css` / `interactive.js` in `_layouts/default.html` w
    node .claude/skills/interactive-article/scripts/check.mjs $S/site-after <url path> $S/shots
    ```
    Then **look** at `$S/shots/*-fig-*.png` (every component, phone and desktop, light and
-   dark) and `*-slide-*.png`. Scripts catch overflow, overlapping SVG labels, tap targets,
+   dark) and `*-classic-*.png` / `*-interactive-*.png`. Classic must look like the plain post. Scripts catch overflow, overlapping SVG labels, tap targets,
    console errors and broken components; your eyes catch ugly spacing and unreadable text.
    External CDNs (Mermaid, Font Awesome, comments) may be blocked in the sandbox: Mermaid
    then shows its source block in screenshots, which is expected.
@@ -75,7 +86,8 @@ Bump `?v=N` on `interactive.css` / `interactive.js` in `_layouts/default.html` w
   in the Markdown exactly. `seo-diff.mjs` must print `SEO parity: OK`.
 - Exactly one H1 (the layout prints `page.title`). Every H2 becomes a `<section>`.
 - Never add article text with JavaScript, never hide it (`display:none`, `hidden`) in either
-  mode. Present mode only changes layout. Components repeat facts; they never replace text.
+  view. Only components, bar and section nav are view-specific. Components repeat facts;
+  they never replace text.
 - `<title>`, meta description, canonical, keywords come from `default.html` and stay
   identical; `seo.html` adds OG and JSON-LD (author and publisher: Volodymyr Gaevoy).
 - Components go **after `<!--more-->`**: everything before it lands in the homepage excerpt

@@ -2,33 +2,36 @@
 layout: default
 ---
 {% comment %}
-  Interactive article layout. Same URL, same text as layout: post.
-  The rendered Markdown is split on <h2 so that every H2 becomes one <section>
-  (one slide in Present mode). Everything is server-rendered: JS only changes layout.
+  Interactive article layout. Same URL, same text as layout: post, two views:
+  Classic (default, looks exactly like layout: post) and Interactive (html.ix-on:
+  progress bar, section nav, components). The rendered Markdown is split on <h2 so
+  every H2 becomes one <section>. Everything is server-rendered; JS only changes layout.
   Front matter: ix_labels: [start, end]  (progress end labels)
                 ix_nav: [Intro, Problem, ...]  (short section names, intro first)
+  _config.yml (optional): ix_view_labels: [Classic, Interactive]
 {% endcomment %}
 {% assign ix_parts = content | split: '<h2 ' %}
 {% assign ix_start = page.ix_labels[0] | default: 'Start' %}
 {% assign ix_end = page.ix_labels[1] | default: 'End' %}
+{% assign ix_classic = site.ix_view_labels[0] | default: 'Classic' %}
+{% assign ix_interactive = site.ix_view_labels[1] | default: 'Interactive' %}
+{% capture ix_switch %}<div class="ix-switch" role="group" aria-label="Article view">
+      <button type="button" data-view="classic" aria-pressed="true">{{ ix_classic }}</button>
+      <button type="button" data-view="interactive" aria-pressed="false">{{ ix_interactive }}</button>
+    </div>{% endcapture %}
 <div class="ix-root" data-ix-root>
-  <div class="ix-bar" role="region" aria-label="Reading progress and presentation controls">
+  <div class="ix-bar" role="region" aria-label="Reading progress and article view">
     <a class="ix-brand" href="/">gaevoy.com</a>
-    <div class="ix-deck-nav">
-      <button type="button" class="ix-btn ix-prev" aria-label="Previous slide">&larr;</button>
-      <span class="ix-count" aria-live="polite"><span class="ix-count-now">1</span> / <span class="ix-count-total">{{ ix_parts.size }}</span></span>
-      <button type="button" class="ix-btn ix-next" aria-label="Next slide">&rarr;</button>
-    </div>
     <div class="ix-progress" aria-hidden="true">
       <span class="ix-progress-label">{{ ix_start }}</span>
       <span class="ix-track"><span class="ix-fill"></span></span>
       <span class="ix-progress-label">{{ ix_end }}</span>
     </div>
-    <button type="button" class="ix-btn ix-mode" aria-pressed="false" data-label-read="Present" data-label-present="Read as article">Present</button>
+    {{ ix_switch }}
   </div>
 
-  <div class="ix-deck" tabindex="-1">
-    <section class="ix-slide ix-intro" id="intro" aria-labelledby="ix-h1">
+  <div class="ix-article">
+    <section class="ix-section ix-intro" id="intro" aria-labelledby="ix-h1">
       <div class="post-header mb2">
         <h1 class="py1" id="ix-h1">{{ page.title }}</h1>
         <span class="post-meta">{{ page.date | date: "%b %-d, %Y" }}</span>
@@ -44,12 +47,15 @@ layout: default
         code too, so let's not pretend this is a scandal.
       </div>
       {% endif %}
+      <div class="ix-view">
+    {{ ix_switch }}
+      </div>
       <div class="post-content ix-body">
 {{ ix_parts[0] }}
       </div>
     </section>
 {% for ix_part in ix_parts offset:1 %}{% assign ix_id = ix_part | split: '"' %}
-    <section class="ix-slide" aria-labelledby="{{ ix_id[1] }}">
+    <section class="ix-section" aria-labelledby="{{ ix_id[1] }}">
       <div class="post-content ix-body">
 <h2 {{ ix_part }}
       </div>
@@ -57,7 +63,7 @@ layout: default
 {% endfor %}
   </div>
 
-  <nav class="ix-sections" aria-label="Article sections"><div class="ix-sections-track">
+  <nav class="ix-toc" aria-label="Article sections"><div class="ix-toc-track">
     <a href="#intro">{{ page.ix_nav[0] | default: 'Intro' }}</a>
 {% for ix_part in ix_parts offset:1 %}{% assign ix_id = ix_part | split: '"' %}{% assign ix_h2 = ix_part | split: '</h2>' | first | remove_first: 'id="' | remove_first: ix_id[1] | remove_first: '">' | strip_html %}
     <a href="#{{ ix_id[1] }}">{{ page.ix_nav[forloop.index] | default: ix_h2 }}</a>

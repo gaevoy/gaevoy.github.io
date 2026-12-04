@@ -15,7 +15,7 @@ if (!beforePath || !afterPath) {
 }
 
 // Interactive chrome and components are allowed extras; everything else must match.
-const EXTRA = '.ix-fig, .ix-bar, .ix-sections, script, style, template';
+const EXTRA = '.ix-fig, .ix-bar, .ix-toc, .ix-view, script, style, template';
 
 function extract() {
   const meta = (sel) => document.querySelector(sel)?.getAttribute('content') ?? null;

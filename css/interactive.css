@@ -1,5 +1,6 @@
 /* Interactive article layout (_layouts/interactive.html + js/interactive.js).
-   Reading mode is the default; html.ix-present turns sections into a slide deck.
+   One HTML page, two views: Classic (default, identical to layout: post) and
+   Interactive (html.ix-on). Every interactive rule is scoped under .ix-on.
    Bump ?v=N in _layouts/default.html after changing this file. */
 
 @media (prefers-reduced-motion: reduce) {
@@ -27,7 +28,6 @@ body {
   --ix-host: #dc2626;
   --ix-on-accent: #fff;
   --ix-bar-h: 57px;
-  --ix-nav-h: 61px;
   --ix-sans: "Lato", "Helvetica Neue", Helvetica, system-ui, sans-serif;
 }
 body.dark {
@@ -46,18 +46,61 @@ body.dark {
   --ix-on-accent: #121212;
 }
 
-.ix-root :focus-visible,
-.ix-root + * :focus-visible {
+.ix-root :focus-visible {
   outline: 3px solid var(--ix-teal);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* ---------- Sticky bar ---------- */
-.ix-bar {
+/* ---------- Classic view: interactive parts are not shown ---------- */
+html:not(.ix-on) .ix-bar,
+html:not(.ix-on) .ix-toc,
+html:not(.ix-on) .ix-fig {
+  display: none !important;
+}
+
+/* ---------- View switch (Classic / Interactive) ---------- */
+.ix-switch {
   display: none;
 }
-.ix-js .ix-bar {
+.ix-js .ix-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--ix-rule);
+  border-radius: 12px;
+  background: var(--ix-card);
+  font-family: var(--ix-sans);
+}
+.ix-switch button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ix-mute);
+  font: 700 14px/1 var(--ix-sans);
+  cursor: pointer;
+}
+.ix-switch button:hover {
+  color: var(--ix-ink);
+}
+.ix-switch button[aria-pressed="true"] {
+  background: var(--ix-teal);
+  color: var(--ix-on-accent);
+}
+.ix-view {
+  margin: .5rem 0 1.5rem;
+  text-align: right;
+}
+.ix-on .ix-view {
+  display: none;
+}
+
+/* ---------- Sticky bar ---------- */
+.ix-on .ix-bar {
   position: sticky;
   top: 0;
   z-index: 30;
@@ -110,47 +153,13 @@ body.dark {
   transform-origin: left center;
   transform: scaleX(var(--ix-p, 0));
 }
-.ix-btn {
-  flex: 0 0 auto;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--ix-rule);
-  border-radius: 10px;
-  background: var(--ix-card);
-  color: var(--ix-ink);
-  font: 700 14px/1 var(--ix-sans);
-  cursor: pointer;
-}
-.ix-btn:hover {
-  border-color: var(--ix-teal);
-}
-.ix-btn:disabled {
-  opacity: .4;
-  cursor: default;
-}
-.ix-mode {
-  border-color: var(--ix-teal);
-  color: var(--ix-teal);
-}
-.ix-deck-nav {
-  display: none;
-  align-items: center;
-  gap: 6px;
-}
-.ix-count {
-  min-width: 52px;
-  text-align: center;
-  font: 700 14px/1 var(--ix-sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--ix-mute);
-}
 
-/* ---------- Sections nav (sticky bottom) ---------- */
-.ix-sections {
+/* ---------- Section nav (sticky bottom) ---------- */
+.ix-on .ix-toc {
   position: sticky;
   bottom: 0;
   z-index: 25;
+  display: block;
   margin-top: 3rem;
   padding: 8px 0;
   background: var(--ix-bg);
@@ -158,7 +167,7 @@ body.dark {
   clip-path: inset(-1px -100vmax 0);
   font-family: var(--ix-sans);
 }
-.ix-sections-track {
+.ix-toc-track {
   display: flex;
   gap: 4px;
   overflow-x: auto;
@@ -166,10 +175,10 @@ body.dark {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
 }
-.ix-sections-track::-webkit-scrollbar {
+.ix-toc-track::-webkit-scrollbar {
   display: none;
 }
-.ix-sections a {
+.ix-toc a {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -182,57 +191,52 @@ body.dark {
   text-decoration: none;
   white-space: nowrap;
 }
-.ix-sections a:first-child { margin-left: auto; }
-.ix-sections a:last-child { margin-right: auto; }
-.ix-sections a:hover {
+.ix-toc a:first-child { margin-left: auto; }
+.ix-toc a:last-child { margin-right: auto; }
+.ix-toc a:hover {
   color: var(--ix-ink) !important;
 }
-.ix-sections a[aria-current="true"] {
+.ix-toc a[aria-current="true"] {
   background: var(--ix-teal);
   color: var(--ix-on-accent) !important;
 }
 
 /* ---------- Sections & reveal ---------- */
-.ix-slide {
+.ix-on .ix-section,
+.ix-on .ix-section h2,
+.ix-on .ix-section h3 {
   scroll-margin-top: calc(var(--ix-bar-h) + 8px);
 }
-.ix-slide h2, .ix-slide h3 {
-  scroll-margin-top: calc(var(--ix-bar-h) + 8px);
+.ix-on .ix-section h1,
+.ix-on .ix-section h2,
+.ix-on .ix-section h3 {
   text-wrap: balance;
 }
-.ix-slide h1 {
-  text-wrap: balance;
-}
-.ix-js .ix-slide .ix-body > *,
-.ix-js .ix-slide > .post-header {
+.ix-on .ix-section .ix-body > *,
+.ix-on .ix-section > .post-header {
   transition: opacity .7s ease, transform .7s ease;
   transition-delay: calc(var(--ix-i, 0) * 70ms);
 }
-.ix-js .ix-slide.ix-pending .ix-body > *,
-.ix-js .ix-slide.ix-pending > .post-header {
+.ix-on .ix-section.ix-pending .ix-body > *,
+.ix-on .ix-section.ix-pending > .post-header {
   opacity: 0;
   transform: translateY(18px);
 }
 
-/* Tables: horizontal scroll without JS, labelled stacked rows with JS */
+/* Tables stack into labelled rows on phones */
 @media (max-width: 640px) {
-  .ix-body table {
-    display: block;
-    overflow-x: auto;
-  }
-  .ix-js .ix-body table,
-  .ix-js .ix-body tbody,
-  .ix-js .ix-body tr,
-  .ix-js .ix-body td {
+  .ix-on .ix-body table,
+  .ix-on .ix-body tbody,
+  .ix-on .ix-body tr,
+  .ix-on .ix-body td {
     display: block;
     width: 100%;
     box-sizing: border-box;
   }
-  .ix-js .ix-body table {
+  .ix-on .ix-body table {
     font-size: 15px;
-    overflow: visible;
   }
-  .ix-js .ix-body thead {
+  .ix-on .ix-body thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -240,51 +244,57 @@ body.dark {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .ix-js .ix-body tr {
+  .ix-on .ix-body tr {
     margin: 0 0 12px;
     border: 1px solid var(--ix-rule);
     border-radius: 10px;
     background: var(--ix-card);
     overflow: hidden;
   }
-  .ix-js .ix-body td {
+  .ix-on .ix-body td {
     border: 0 !important;
     border-bottom: 1px solid var(--ix-rule) !important;
     padding: 8px 12px;
   }
-  .ix-js .ix-body td:last-child {
+  .ix-on .ix-body td:last-child {
     border-bottom: 0 !important;
   }
-  .ix-js .ix-body td::before {
+  .ix-on .ix-body td::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 2px;
     font: 700 12px/1.3 var(--ix-sans);
     color: var(--ix-mute);
   }
+  .ix-brand { display: none; }
+  .ix-progress-label { display: none; }
+  .ix-on .ix-bar { gap: 8px; }
+  .ix-switch button { padding: 0 10px; }
 }
 
 /* ---------- Two columns on laptops: text + sticky component ---------- */
 @media (min-width: 1100px) {
-  .post .measure:has(> .ix-root),
-  body:has(.ix-root) .site-header .measure,
-  body:has(.ix-root) .post .measure:has(.giscus, #disqus_thread) {
+  .ix-on .post .measure:has(> .ix-root),
+  .ix-on .site-header .measure {
     max-width: 1180px;
   }
-  .ix-js .ix-body.ix-has-aside {
+  .ix-on .ix-root ~ * {
+    max-width: 46rem;
+  }
+  .ix-on .ix-body.ix-has-aside {
     display: grid;
     grid-template-columns: minmax(0, 46rem) minmax(320px, 1fr);
     column-gap: 3rem;
     align-items: start;
   }
-  .ix-js .ix-body > * {
+  .ix-on .ix-body > * {
     max-width: 46rem;
   }
-  .ix-js .ix-body.ix-has-aside > * {
+  .ix-on .ix-body.ix-has-aside > * {
     grid-column: 1;
     min-width: 0;
   }
-  .ix-js .ix-body.ix-has-aside > .ix-fig {
+  .ix-on .ix-body.ix-has-aside > .ix-fig {
     grid-column: 2;
     position: sticky;
     top: calc(var(--ix-bar-h) + 16px);
@@ -293,79 +303,9 @@ body.dark {
   }
 }
 
-/* ---------- Present mode ---------- */
-html.ix-present,
-html.ix-present body {
-  overflow: hidden;
-}
-html.ix-present .ix-bar {
-  position: fixed;
-  inset: 0 0 auto 0;
-  padding: 6px max(12px, calc((100% - 1180px) / 2));
-  box-shadow: 0 1px 0 var(--ix-rule);
-  clip-path: none;
-}
-html.ix-present .ix-deck-nav {
-  display: flex;
-}
-html.ix-present .ix-deck {
-  position: fixed;
-  top: var(--ix-bar-h);
-  bottom: var(--ix-nav-h);
-  left: 0;
-  right: 0;
-  z-index: 20;
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  background: var(--ix-bg);
-}
-html.ix-present .ix-deck::-webkit-scrollbar {
-  display: none;
-}
-html.ix-present .ix-slide {
-  flex: 0 0 100%;
-  height: 100%;
-  box-sizing: border-box;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  padding: 8px max(16px, calc((100% - 1180px) / 2)) 48px;
-  transition: opacity .45s ease, transform .45s ease;
-}
-html.ix-present .ix-slide:not(.is-current) {
-  opacity: .35;
-  transform: scale(.94);
-}
-html.ix-present .ix-slide h2:first-child {
-  margin-top: 1.5rem;
-}
-html.ix-present .ix-sections {
-  position: fixed;
-  inset: auto 0 0 0;
-  margin: 0;
-  padding: 8px 12px;
-  box-shadow: 0 -1px 0 var(--ix-rule);
-  clip-path: none;
-}
-html.ix-present .ix-fig {
-  top: 16px;
-}
-@media (max-width: 640px) {
-  .ix-brand { display: none; }
-  .ix-progress-label { font-size: 11px; }
-  html.ix-present .ix-progress-label { display: none; }
-  .ix-js .ix-bar { gap: 8px; }
-  .ix-btn { padding: 0 10px; }
-  .ix-count { min-width: 44px; }
-}
 @media print {
-  .ix-bar, .ix-sections { display: none !important; }
-  .ix-slide.ix-pending .ix-body > * { opacity: 1 !important; transform: none !important; }
+  .ix-bar, .ix-toc, .ix-view { display: none !important; }
+  .ix-section.ix-pending .ix-body > * { opacity: 1 !important; transform: none !important; }
 }
 
 /* ---------- Component primitives ---------- */
