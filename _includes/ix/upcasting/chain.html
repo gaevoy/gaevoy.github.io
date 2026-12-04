@@ -1,0 +1,101 @@
+<figure class="ix-fig ix-up ix-ch" data-ix="tabs" aria-labelledby="ix-ch-title">
+<p class="ix-fig-title" id="ix-ch-title">Upcast a saved view</p>
+<p class="ix-fig-lead">Pick one of the three <code>orders:</code> views in <code>apiResults</code> and follow it up the chain.</p>
+<div class="ix-seg" role="group" aria-label="Saved view">
+<button type="button" data-tab="v1" aria-pressed="true"><span>default</span><span class="ix-ch-ver">stored as V1</span></button>
+<button type="button" data-tab="v2" aria-pressed="false"><span>finance</span><span class="ix-ch-ver">stored as V2</span></button>
+<button type="button" data-tab="v3" aria-pressed="false"><span>ops</span><span class="ix-ch-ver">stored as V3</span></button>
+</div>
+<svg viewBox="0 0 340 104" role="img" aria-labelledby="ix-ch-svg">
+<title id="ix-ch-svg">The upcaster chain: V1 goes through upcastToV2 to V2, V2 goes through upcastToV3 to V3, and V3 goes to your app. A V1 blob takes both hops, a V2 blob one hop, and a V3 blob none.</title>
+<defs>
+<marker id="ix-ch-arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-teal"/></marker>
+<marker id="ix-ch-arrow-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-mute"/></marker>
+</defs>
+<path class="e-teal e-flow" d="M246 51 H276" marker-end="url(#ix-ch-arrow-teal)"/>
+<rect class="n-app" x="280" y="30" width="56" height="42" rx="8"/>
+<text class="t-app" x="308" y="56" text-anchor="middle">app</text>
+<text class="t-ink" x="308" y="98" text-anchor="middle">gets V3</text>
+<g data-show="v1" class="is-on">
+<text class="t-teal" x="78" y="20" text-anchor="middle">upcastToV2</text>
+<text class="t-teal" x="170" y="20" text-anchor="middle">upcastToV3</text>
+<path class="e-teal e-flow" d="M62 51 H92" marker-end="url(#ix-ch-arrow-teal)"/>
+<path class="e-teal e-flow" d="M154 51 H184" marker-end="url(#ix-ch-arrow-teal)"/>
+<rect class="n-v1" x="4" y="30" width="56" height="42" rx="8"/><text class="t-acc ix-ch-big" x="32" y="56" text-anchor="middle">V1</text>
+<rect class="n-v2" x="96" y="30" width="56" height="42" rx="8"/><text class="t-acc ix-ch-big" x="124" y="56" text-anchor="middle">V2</text>
+<rect class="n-v3" x="188" y="30" width="56" height="42" rx="8"/><text class="t-acc ix-ch-big" x="216" y="56" text-anchor="middle">V3</text>
+<path class="ix-fill-ink" d="M32 76 l-5 8 h10z"/>
+<text class="t-ink" x="32" y="98" text-anchor="middle">stored here</text>
+</g>
+<g data-show="v2">
+<g class="ix-skip">
+<text class="t-mute" x="78" y="20" text-anchor="middle">upcastToV2</text>
+<path class="e-line" d="M62 51 H92" marker-end="url(#ix-ch-arrow-mute)"/>
+<rect class="ix-ch-ghost" x="4" y="30" width="56" height="42" rx="8"/><text class="t-mute ix-ch-big" x="32" y="56" text-anchor="middle">V1</text>
+</g>
+<text class="t-teal" x="170" y="20" text-anchor="middle">upcastToV3</text>
+<path class="e-teal e-flow" d="M154 51 H184" marker-end="url(#ix-ch-arrow-teal)"/>
+<rect class="n-v2" x="96" y="30" width="56" height="42" rx="8"/><text class="t-acc ix-ch-big" x="124" y="56" text-anchor="middle">V2</text>
+<rect class="n-v3" x="188" y="30" width="56" height="42" rx="8"/><text class="t-acc ix-ch-big" x="216" y="56" text-anchor="middle">V3</text>
+<path class="ix-fill-ink" d="M124 76 l-5 8 h10z"/>
+<text class="t-ink" x="124" y="98" text-anchor="middle">stored here</text>
+</g>
+<g data-show="v3">
+<g class="ix-skip">
+<text class="t-mute" x="78" y="20" text-anchor="middle">upcastToV2</text>
+<text class="t-mute" x="170" y="20" text-anchor="middle">upcastToV3</text>
+<path class="e-line" d="M62 51 H92" marker-end="url(#ix-ch-arrow-mute)"/>
+<path class="e-line" d="M154 51 H184" marker-end="url(#ix-ch-arrow-mute)"/>
+<rect class="ix-ch-ghost" x="4" y="30" width="56" height="42" rx="8"/><text class="t-mute ix-ch-big" x="32" y="56" text-anchor="middle">V1</text>
+<rect class="ix-ch-ghost" x="96" y="30" width="56" height="42" rx="8"/><text class="t-mute ix-ch-big" x="124" y="56" text-anchor="middle">V2</text>
+</g>
+<rect class="n-v3" x="188" y="30" width="56" height="42" rx="8"/><text class="t-acc ix-ch-big" x="216" y="56" text-anchor="middle">V3</text>
+<path class="ix-fill-ink" d="M216 76 l-5 8 h10z"/>
+<text class="t-ink" x="216" y="98" text-anchor="middle">stored, already home</text>
+</g>
+</svg>
+<p class="ix-note is-on" data-show="v1">Two hops: <code>upcastToV3(upcastToV2(data))</code>.</p>
+<p class="ix-note" data-show="v2">One hop: <code>upcastToV3(data)</code>.</p>
+<p class="ix-note" data-show="v3">No hops: it falls through <code>default</code> untouched.</p>
+<div class="ix-shapes is-on" data-show="v1">
+<div class="ix-shape ix-shape-v1">
+<p class="ix-shape-head"><span class="ix-ver">V1</span> <code>orders:default</code> in the store</p>
+<p class="ix-kv"><code class="ix-k">schemaVer</code><code class="ix-v">1</code></p>
+<p class="ix-kv"><code class="ix-k">columns</code><code class="ix-v">['id', 'total', 'createdAt']</code></p>
+</div>
+<p class="ix-shape-hop"><code>upcast()</code> on read</p>
+<div class="ix-shape ix-shape-v3 ix-shape-out">
+<p class="ix-shape-head"><span class="ix-ver ix-ver-v3">V3</span> what your app gets</p>
+<p class="ix-kv"><code class="ix-k">schemaVer</code><code class="ix-v">3</code></p>
+<p class="ix-kv"><code class="ix-k">layout.visibleColumns</code><code class="ix-v">['id', 'total', 'createdAt']</code><span class="ix-tag">was columns</span></p>
+<p class="ix-kv"><code class="ix-k">layout.sort</code><code class="ix-v">''</code><span class="ix-tag is-new">new in V2, starts empty</span></p>
+<p class="ix-kv"><code class="ix-k">filters</code><code class="ix-v">''</code><span class="ix-tag is-new">new in V3, starts empty</span></p>
+</div>
+</div>
+<div class="ix-shapes" data-show="v2">
+<div class="ix-shape ix-shape-v2">
+<p class="ix-shape-head"><span class="ix-ver ix-ver-v2">V2</span> <code>orders:finance</code> in the store</p>
+<p class="ix-kv"><code class="ix-k">schemaVer</code><code class="ix-v">2</code></p>
+<p class="ix-kv"><code class="ix-k">visibleColumns</code><code class="ix-v">['id', 'total']</code></p>
+<p class="ix-kv"><code class="ix-k">sort</code><code class="ix-v">'total desc'</code></p>
+</div>
+<p class="ix-shape-hop"><code>upcast()</code> on read</p>
+<div class="ix-shape ix-shape-v3 ix-shape-out">
+<p class="ix-shape-head"><span class="ix-ver ix-ver-v3">V3</span> what your app gets</p>
+<p class="ix-kv"><code class="ix-k">schemaVer</code><code class="ix-v">3</code></p>
+<p class="ix-kv"><code class="ix-k">layout.visibleColumns</code><code class="ix-v">['id', 'total']</code><span class="ix-tag">moved into layout</span></p>
+<p class="ix-kv"><code class="ix-k">layout.sort</code><code class="ix-v">'total desc'</code><span class="ix-tag">moved into layout</span></p>
+<p class="ix-kv"><code class="ix-k">filters</code><code class="ix-v">''</code><span class="ix-tag is-new">new in V3, starts empty</span></p>
+</div>
+</div>
+<div class="ix-shapes" data-show="v3">
+<div class="ix-shape ix-shape-v3">
+<p class="ix-shape-head"><span class="ix-ver ix-ver-v3">V3</span> <code>orders:ops</code> in the store</p>
+<p class="ix-kv"><code class="ix-k">schemaVer</code><code class="ix-v">3</code></p>
+<p class="ix-kv"><code class="ix-k">layout.visibleColumns</code><code class="ix-v">['id', 'status']</code></p>
+<p class="ix-kv"><code class="ix-k">layout.sort</code><code class="ix-v">'id asc'</code></p>
+<p class="ix-kv"><code class="ix-k">filters</code><code class="ix-v">'status = open'</code></p>
+</div>
+<p class="ix-shape-hop"><code>upcast()</code> returns it as is: this is what your app gets</p>
+</div>
+</figure>

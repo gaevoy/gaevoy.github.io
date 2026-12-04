@@ -1,0 +1,40 @@
+<figure class="ix-fig ix-up ix-sv" data-ix="steps" data-autoplay aria-labelledby="ix-sv-title">
+<p class="ix-fig-title" id="ix-sv-title">The store migrates itself, one save at a time</p>
+<svg viewBox="0 0 340 178" role="img" aria-labelledby="ix-sv-svg">
+<title id="ix-sv-svg">The store holds orders:default as V1, orders:finance as V2 and orders:ops as V3. Opening orders:default upcasts it to V3 in memory only. Saving it writes V3 to the store, and the next read needs no upcast. Saving orders:finance turns it into V3 too, until every view in the store is V3.</title>
+<defs>
+<marker id="ix-sv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-mute"/></marker>
+<marker id="ix-sv-arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-teal"/></marker>
+</defs>
+<text class="t-mute" x="8" y="12">the store</text>
+<rect class="n-ghost" x="2" y="18" width="336" height="76" rx="10"/>
+<rect class="ix-sv-card" x="10" y="26" width="100" height="60" rx="8"/>
+<text class="t-ink" x="60" y="45" text-anchor="middle">orders:default</text>
+<g class="ix-swap" data-step="3"><rect class="n-v3" x="38" y="54" width="44" height="24" rx="12"/><text class="t-acc" x="60" y="70" text-anchor="middle">V3</text></g>
+<g class="ix-was"><rect class="n-v1" x="38" y="54" width="44" height="24" rx="12"/><text class="t-acc" x="60" y="70" text-anchor="middle">V1</text></g>
+<rect class="ix-sv-card" x="120" y="26" width="100" height="60" rx="8"/>
+<text class="t-ink" x="170" y="45" text-anchor="middle">orders:finance</text>
+<g class="ix-swap" data-step="5"><rect class="n-v3" x="148" y="54" width="44" height="24" rx="12"/><text class="t-acc" x="170" y="70" text-anchor="middle">V3</text></g>
+<g class="ix-was"><rect class="n-v2" x="148" y="54" width="44" height="24" rx="12"/><text class="t-acc" x="170" y="70" text-anchor="middle">V2</text></g>
+<rect class="ix-sv-card" x="230" y="26" width="100" height="60" rx="8"/>
+<text class="t-ink" x="280" y="45" text-anchor="middle">orders:ops</text>
+<rect class="n-v3" x="258" y="54" width="44" height="24" rx="12"/><text class="t-acc" x="280" y="70" text-anchor="middle">V3</text>
+<g class="ix-only" data-step="1"><text class="t-ink" x="170" y="118" text-anchor="middle">three versions side by side, all valid</text></g>
+<g class="ix-only" data-step="2"><path class="e-line" d="M48 90 V130" marker-end="url(#ix-sv-arrow)"/><text class="t-ink" x="60" y="116">read, upcast to V3 in memory only</text></g>
+<g class="ix-only" data-step="3"><path class="e-teal" d="M72 132 V92" marker-end="url(#ix-sv-arrow-teal)"/><text class="t-teal" x="84" y="116">save writes the latest shape</text></g>
+<g class="ix-only" data-step="4"><path class="e-line" d="M48 90 V130" marker-end="url(#ix-sv-arrow)"/><text class="t-ink" x="60" y="116">read: already V3, no upcast</text></g>
+<g class="ix-only" data-step="5"><path class="e-line" d="M158 90 V130" marker-end="url(#ix-sv-arrow)"/><path class="e-teal" d="M182 132 V92" marker-end="url(#ix-sv-arrow-teal)"/><text class="t-teal" x="194" y="116">upcast, then save</text></g>
+<rect class="n-app" x="2" y="134" width="336" height="40" rx="10"/>
+<text class="t-app" x="170" y="159" text-anchor="middle">your app only ever sees GridViewV3</text>
+</svg>
+<label for="ix-sv-range">Stage</label>
+<input type="range" id="ix-sv-range" min="1" max="5" step="1" value="5">
+<ol class="ix-steps-list">
+<li data-step="1" class="is-on"><strong>The store today.</strong> <span class="ix-step-detail">Three saved views, three versions, all valid. Not a bug to fix.</span></li>
+<li data-step="2" class="is-on"><strong>Someone opens orders:default.</strong> <span class="ix-step-detail">It is upcast to V3 as it is read. The store still holds V1: upcasting is virtual.</span></li>
+<li data-step="3" class="is-on"><strong>They save it.</strong> <span class="ix-step-detail">The app always writes the latest shape, so the store now holds V3.</span></li>
+<li data-step="4" class="is-on"><strong>Next time it opens.</strong> <span class="ix-step-detail">It comes back already current, and the transform never runs for it again.</span></li>
+<li data-step="5" class="is-on is-current"><strong>Someone saves orders:finance.</strong> <span class="ix-step-detail">One more ordinary save, one more V3. No big-bang script, no backend, no maintenance window.</span></li>
+</ol>
+<p class="ix-note">A view nobody saves again keeps its old shape forever, so its upcasters stay. More in Gotchas.</p>
+</figure>

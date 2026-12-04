@@ -2,7 +2,10 @@
 published: true
 title: "Evolving a Frontend Schema with Upcasting"
 description: How to evolve a frontend-persisted state schema on the fly with upcasting — moving routine schema changes out of the backend migration and release cycle, trade-offs included.
-layout: post
+layout: interactive
+ix_labels: ["SQL migration", "Upcast on read"]
+ix_nav: ["Intro", "Problem", "Solution", "Backend", "Libraries", "Alternatives", "Gotchas", "Takeaways", "Example", "Links"]
+ix_css: /css/ix/upcasting.css?v=1
 tags: [typescript, frontend, schema, upcasting, event-sourcing, zustand]
 comments: true
 giscus_comments: true
@@ -24,6 +27,8 @@ Say each view started life storing its visible columns under a `columns` field, 
 - You can't touch the database — you don't have access, and frankly you don't want it.
 - So a backend developer writes a SQL script to rewrite every stored blob into the new shape.
 - And running that script has to be timed with your release, because the old frontend reads the old shape while the new one reads the new shape. Run it too early and you break production; too late and the new code chokes on old data.
+
+{% include ix/upcasting/timing.html %}
 
 You've turned a field rename into a cross-team, cross-pipeline event with a maintenance window. Do that a few times and you quietly stop changing the schema at all — which is the real cost.
 
@@ -88,6 +93,8 @@ const apiResults: Record<string, AnyGridView> = {
 ```
 
 Three saved views, three different versions, all valid. That's the normal, healthy state of a store that's been around for a while — not a bug to fix.
+
+{% include ix/upcasting/chain.html %}
 
 ### One small step per version
 
@@ -165,6 +172,8 @@ The whole shape change now lives in your codebase: no SQL, no ticket, no window 
 
 There's a useful side effect worth spelling out. Upcasting is *virtual* — it happens on read and evaporates — right up until the moment you **save**. Because the app always writes the latest shape, saving an upcasted view quietly rewrites it as V3 in the store.
 
+{% include ix/upcasting/save.html %}
+
 So any given view is only upcast *until its next save*. After that it comes back already current, and the transform never runs for it again. Your store migrates itself, lazily, as people actually use the app — no big-bang script, no backend involved, no maintenance window. The old versions don't get converted in a heroic overnight batch; they just fade out one ordinary save at a time.
 
 One caveat before moving on: this works cleanly because *one* client owns the blob. If some other consumer still reads the raw stored data and expects an old shape, upcasting on read won't help it — you'd keep that reader tolerant, or **downcast on write** (store the old and new shapes side by side for a transition). That's the [Expand and Contract](https://martinfowler.com/bliki/ParallelChange.html){:target="_blank"} move, and it's the same "downcasting" idea from the *parse, don't guess* article below.
@@ -227,6 +236,8 @@ Upcasting isn't the only way to handle a shifting schema. It's one point on a sp
 
 Which one fits depends on who else reads the data. The moment more than one independent consumer touches the raw blob, upcasting-on-read alone stops being enough and you drift toward Expand & Contract.
 
+{% include ix/upcasting/fit.html %}
+
 ## Gotchas
 
 Upcasting earns its keep, but it isn't free — here's what to keep an eye on:
@@ -258,6 +269,8 @@ function upcast(data: AnyGridView): GridViewV3 {
 ```
 
 - **Upcast in exactly one place.** The whole point is that the rest of the app never sees `schemaVer`. The day you find a version check inside a component, the boundary has sprung a leak.
+
+{% include ix/upcasting/query.html %}
 
 ## Takeaways
 

@@ -1,0 +1,21 @@
+<figure class="ix-fig ix-up" data-ix="tabs" aria-labelledby="ix-fit-title">
+<p class="ix-fig-title" id="ix-fit-title">Which one fits? Start with who reads the blob</p>
+<p class="ix-fig-lead">Pick your situation. The pros and cons come from the table in this section.</p>
+<div class="ix-seg" role="group" aria-label="Your situation">
+<button type="button" data-tab="own" aria-pressed="true">Only my app reads it</button>
+<button type="button" data-tab="shared" aria-pressed="false">Others read it raw</button>
+<button type="button" data-tab="add" aria-pressed="false">I only add fields</button>
+<button type="button" data-tab="query" aria-pressed="false">Reports query the store</button>
+</div>
+<ul class="ix-fit">
+<li><span class="ix-fit-name">Backend SQL migration</span><span class="ix-fit-why is-con is-on" data-show="own"><b>but</b> needs DB access and another team, timed with your release</span><span class="ix-fit-why is-pro" data-show="query"><b>fits</b> the store ends up in one clean shape</span></li>
+<li><span class="ix-fit-name">Versioned API endpoints</span><span class="ix-fit-why is-con is-on" data-show="own"><b>but</b> still backend-owned, heavy for a UI preferences blob</span></li>
+<li><span class="ix-fit-name">Additive-only</span><span class="ix-fit-why is-pro" data-show="add"><b>fits</b> cheap, no migration at all</span></li>
+<li><span class="ix-fit-name">Expand &amp; Contract</span><span class="ix-fit-why is-pro" data-show="shared"><b>fits</b> safe when several consumers read the blob</span></li>
+<li><span class="ix-fit-name">Upcast on read</span><span class="ix-fit-why is-pro is-on" data-show="own"><b>fits</b> frontend-owned, restructure freely, migrates itself on save</span><span class="ix-fit-why is-con" data-show="shared"><b>but</b> on its own, it stops being enough</span><span class="ix-fit-why is-con" data-show="query"><b>but</b> the store holds every version, so server-side querying is hard</span></li>
+</ul>
+<p class="ix-note is-on" data-show="own">A frontend-owned blob only one client reads is exactly where upcasting on read fits best.</p>
+<p class="ix-note" data-show="shared">The moment more than one independent consumer touches the raw blob, you drift toward Expand &amp; Contract: write old and new together, migrate readers, then drop old.</p>
+<p class="ix-note" data-show="add">Readers ignore what they don't recognise. The catch: you can add, but never rename or restructure, so the schema rots.</p>
+<p class="ix-note" data-show="query">A SQL <code>WHERE</code>, an analytics job, a report or an admin tool has to understand every version stored, or it silently misses rows. More in Gotchas.</p>
+</figure>
