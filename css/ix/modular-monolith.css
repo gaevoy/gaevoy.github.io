@@ -1,0 +1,91 @@
+/* Components of _posts/2026-06-30-modular-monolith-dotnet-... (layout: interactive).
+   Linked via front matter ix_css; bump ?v in the front matter value after changes. */
+
+.ix-fill-mute { fill: var(--ix-mute); }
+.ix-fill-teal { fill: var(--ix-teal); }
+.ix-fill-claret { fill: var(--ix-claret); }
+.ix-old-label { color: var(--ix-claret); }
+.ix-new-label { color: var(--ix-teal); }
+
+/* Hero */
+.ix-hero-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.ix-hero-panel { min-width: 0; }
+.ix-chip-bg { fill: var(--ix-bg); stroke: var(--ix-rule); }
+.ix-chip {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: translate(150px, 120px) rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+  animation: ix-spiral 10s cubic-bezier(.45, 0, .9, .55) infinite;
+  animation-delay: var(--d);
+}
+@keyframes ix-spiral {
+  0% {
+    transform: translate(150px, 120px) rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1);
+    opacity: 0;
+  }
+  12%, 80% { opacity: 1; }
+  100% {
+    transform: translate(150px, 120px) rotate(calc(var(--a) + 420deg)) translateX(0px) rotate(calc(-1 * var(--a) - 420deg)) scale(.2);
+    opacity: 0;
+  }
+}
+
+/* Boundary checker */
+.ix-bnd-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+[data-ix="boundary"] .t-on,
+[data-ix="steps"] .t-on { font-size: 11px; }
+[data-ix="boundary"] .ix-node { transition: opacity .3s ease; }
+[data-ix="boundary"] .ix-node.is-from,
+[data-ix="boundary"] .ix-node.is-to { stroke: var(--ix-ink); stroke-width: 2.5; }
+[data-ix="boundary"] .ix-bnd-edges .e-line { opacity: .45; }
+.ix-bnd-result { min-height: 5.5em; margin-top: 8px; }
+.ix-bnd-result p { margin: 0 0 6px; }
+.ix-bnd-result .ix-badge { margin-right: 6px; }
+
+/* Visibility */
+.ix-vis-groups { display: grid; gap: 10px; }
+.ix-vis-group {
+  padding: 10px 12px;
+  border: 1px solid var(--ix-rule);
+  border-left: 4px solid var(--ix-contracts);
+  border-radius: 8px;
+  background: var(--ix-bg);
+}
+.ix-vis-impl { border-left-color: var(--ix-impl); }
+.ix-vis-name { font-weight: 700; margin: 0 0 4px !important; }
+.ix-vis-group ul { list-style: none; margin: 0; padding: 0; }
+.ix-vis-group li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--ix-rule);
+}
+.ix-vis-group li:first-child { border-top: 0; }
+.ix-vis-yes, .ix-vis-no {
+  font-weight: 700;
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+.ix-vis-yes { background: var(--ix-teal); color: var(--ix-on-accent); }
+.ix-vis-no { border: 1px dashed var(--ix-claret); color: var(--ix-claret); }
+
+/* Compose */
+.ix-cmp-sub { font-size: 10px !important; font-weight: 400 !important; }
+.ix-cmp-impl { fill: var(--ix-impl); font-size: 13px; font-weight: 900; }
+.ix-ring { fill: none; stroke: var(--ix-impl); stroke-opacity: .55; stroke-width: 1.5; }
+.ix-ring-2 { stroke-dasharray: 4 4; }
+.ix-port { fill: var(--ix-contracts); }
+.ix-adapter { fill: var(--ix-bg); stroke: var(--ix-impl); }

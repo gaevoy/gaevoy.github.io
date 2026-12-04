@@ -1,0 +1,77 @@
+---
+layout: default
+---
+{% comment %}
+  Interactive article layout. Same URL, same text as layout: post, two views:
+  Classic (default, looks exactly like layout: post) and Interactive (html.ix-on:
+  progress bar, section nav, components). The rendered Markdown is split on <h2 so
+  every H2 becomes one <section>. Everything is server-rendered; JS only changes layout.
+  Front matter: ix_labels: [start, end]  (progress end labels)
+                ix_nav: [Intro, Problem, ...]  (short section names, intro first)
+  _config.yml (optional): ix_view_labels: [Classic, Interactive], ix_view_tips: [classic tip, interactive tip]
+  The bar row holds the view switch in both views (Classic shows only the switch), so it never moves.
+{% endcomment %}
+{% assign ix_parts = content | split: '<h2 ' %}
+{% assign ix_start = page.ix_labels[0] | default: 'Start' %}
+{% assign ix_end = page.ix_labels[1] | default: 'End' %}
+{% assign ix_classic = site.ix_view_labels[0] | default: 'Classic' %}
+{% assign ix_interactive = site.ix_view_labels[1] | default: 'Interactive' %}
+{% assign ix_tip_classic = site.ix_view_tips[0] | default: 'The plain article, the way every post on this blog reads.' %}
+{% assign ix_tip_interactive = site.ix_view_tips[1] | default: 'The same text, plus live diagrams you can play with, reading progress and section links.' %}
+{% capture ix_switch %}<div class="ix-switch" role="group" aria-label="Article view">
+      <button type="button" data-view="classic" aria-pressed="true" aria-describedby="ix-tip-classic"><svg class="ix-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" stroke="currentColor" stroke-width="1.4"/></svg>{{ ix_classic }}</button>
+      <span class="ix-tip" id="ix-tip-classic" role="tooltip"><strong>{{ ix_classic }}:</strong> {{ ix_tip_classic }}</span>
+      <button type="button" data-view="interactive" aria-pressed="false" aria-describedby="ix-tip-interactive"><svg class="ix-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6.5" r="1.6" fill="currentColor"/><path d="M4 12l3-3 2 2 2.5-3L13 10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>{{ ix_interactive }}<span class="ix-sheen" aria-hidden="true"></span></button>
+      <span class="ix-tip" id="ix-tip-interactive" role="tooltip"><strong>{{ ix_interactive }}:</strong> {{ ix_tip_interactive }}</span>
+    </div>{% endcapture %}
+<div class="ix-root" data-ix-root>
+  <div class="ix-bar" role="region" aria-label="Reading progress and article view">
+    <a class="ix-brand" href="/">gaevoy.com</a>
+    <div class="ix-progress" aria-hidden="true">
+      <span class="ix-progress-label">{{ ix_start }}</span>
+      <span class="ix-track"><span class="ix-fill"></span></span>
+      <span class="ix-progress-label">{{ ix_end }}</span>
+    </div>
+    <span class="ix-bar-label">Article view</span>
+    {{ ix_switch }}
+  </div>
+
+  <div class="ix-article">
+    <section class="ix-section ix-intro" id="intro" aria-labelledby="ix-h1">
+      <div class="post-header mb2">
+        <h1 class="py1" id="ix-h1">{{ page.title }}</h1>
+        <span class="post-meta">{{ page.date | date: "%b %-d, %Y" }}</span>
+        <div class="post-tags">
+          {% for tag in page.tags %}
+          <a href="/tags/#{{ tag | slugify }}" class="post-tag">#{{ tag }}</a>&nbsp;&nbsp;&nbsp;
+          {% endfor %}
+        </div>
+      </div>
+      {% if page.ai_assisted %}
+      <div class="post-ai-disclaimer">
+        This post was co-authored by AI and supervised by a paranoid human who reads every line twice. You let AI write your
+        code too, so let's not pretend this is a scandal.
+      </div>
+      {% endif %}
+      <div class="post-content ix-body">
+{{ ix_parts[0] }}
+      </div>
+    </section>
+{% for ix_part in ix_parts offset:1 %}{% assign ix_id = ix_part | split: '"' %}
+    <section class="ix-section" aria-labelledby="{{ ix_id[1] }}">
+      <div class="post-content ix-body">
+<h2 {{ ix_part }}
+      </div>
+    </section>
+{% endfor %}
+  </div>
+
+  <nav class="ix-toc" aria-label="Article sections"><div class="ix-toc-track">
+    <a href="#intro">{{ page.ix_nav[0] | default: 'Intro' }}</a>
+{% for ix_part in ix_parts offset:1 %}{% assign ix_id = ix_part | split: '"' %}{% assign ix_h2 = ix_part | split: '</h2>' | first | remove_first: 'id="' | remove_first: ix_id[1] | remove_first: '">' | strip_html %}
+    <a href="#{{ ix_id[1] }}">{{ page.ix_nav[forloop.index] | default: ix_h2 }}</a>
+{% endfor %}
+  </div></nav>
+</div>
+
+{% include post-comments.html %}

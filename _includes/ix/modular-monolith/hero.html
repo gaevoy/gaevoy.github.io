@@ -1,0 +1,63 @@
+<figure class="ix-fig ix-hero" aria-labelledby="ix-hero-title">
+<p class="ix-fig-title" id="ix-hero-title">From The Black Hole to one folder per feature</p>
+<div class="ix-hero-panels">
+<div class="ix-hero-panel">
+<svg viewBox="0 0 300 236" role="img" aria-labelledby="ix-hero-a">
+<title id="ix-hero-a">Before: StringExtensions, DateExtensions, a DTO and a static class spiral into a central Common project, while the Data, Models, Services and Helpers layers all bend their dependencies toward it.</title>
+<defs>
+<radialGradient id="ix-hole" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#000"/><stop offset="80%" stop-color="var(--ix-claret)" stop-opacity=".55"/><stop offset="100%" stop-color="var(--ix-claret)" stop-opacity="0"/></radialGradient>
+<marker id="ix-arrow-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="n-old"/></marker>
+</defs>
+<g class="ix-bend">
+<path class="e-line" d="M46 30 Q90 70 122 104" marker-end="url(#ix-arrow-old)"/>
+<path class="e-line" d="M254 30 Q210 70 178 104" marker-end="url(#ix-arrow-old)"/>
+<path class="e-line" d="M46 206 Q90 166 122 136" marker-end="url(#ix-arrow-old)"/>
+<path class="e-line" d="M254 206 Q210 166 178 136" marker-end="url(#ix-arrow-old)"/>
+</g>
+<rect class="n-old" x="8" y="10" width="62" height="24" rx="5"/><text class="t-on" x="39" y="26" text-anchor="middle">Data</text>
+<rect class="n-old" x="230" y="10" width="62" height="24" rx="5"/><text class="t-on" x="261" y="26" text-anchor="middle">Models</text>
+<rect class="n-old" x="8" y="202" width="62" height="24" rx="5"/><text class="t-on" x="39" y="218" text-anchor="middle">Services</text>
+<rect class="n-old" x="230" y="202" width="62" height="24" rx="5"/><text class="t-on" x="261" y="218" text-anchor="middle">Helpers</text>
+<circle cx="150" cy="120" r="46" fill="url(#ix-hole)"/>
+<g class="ix-orbit">
+<g class="ix-chip" style="--a:0deg;--r:96px;--d:0s"><rect x="-52" y="-10" width="104" height="20" rx="10" class="ix-chip-bg"/><text x="0" y="4" text-anchor="middle" class="t-ink">StringExtensions</text></g>
+<g class="ix-chip" style="--a:90deg;--r:94px;--d:-2.5s"><rect x="-48" y="-10" width="96" height="20" rx="10" class="ix-chip-bg"/><text x="0" y="4" text-anchor="middle" class="t-ink">DateExtensions</text></g>
+<g class="ix-chip" style="--a:180deg;--r:98px;--d:-5s"><rect x="-22" y="-10" width="44" height="20" rx="10" class="ix-chip-bg"/><text x="0" y="4" text-anchor="middle" class="t-ink">DTO</text></g>
+<g class="ix-chip" style="--a:270deg;--r:94px;--d:-7.5s"><rect x="-38" y="-10" width="76" height="20" rx="10" class="ix-chip-bg"/><text x="0" y="4" text-anchor="middle" class="t-ink">static class</text></g>
+</g>
+<text class="t-on" x="150" y="124" text-anchor="middle">Common</text>
+</svg>
+<p class="ix-note"><strong class="ix-old-label">Before:</strong> The Black Hole. Code falls in, every dependency bends toward it, and nothing escapes.</p>
+</div>
+<div class="ix-hero-panel">
+<svg viewBox="0 0 300 236" role="img" aria-labelledby="ix-hero-b">
+<title id="ix-hero-b">After: Gaev.Host wires three feature folders, user, dashboard and currency. Each folder has an Impl project that depends on its own Contracts project, and the dashboard Impl also depends on the user and currency Contracts.</title>
+<defs>
+<marker id="ix-arrow-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-mute"/></marker>
+</defs>
+<rect class="n-ghost" x="6" y="58" width="92" height="172" rx="8"/>
+<rect class="n-ghost" x="104" y="58" width="92" height="172" rx="8"/>
+<rect class="n-ghost" x="202" y="58" width="92" height="172" rx="8"/>
+<path class="e-line e-flow" d="M150 42 L52 78" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M150 42 L150 78" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M150 42 L248 78" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M52 118 L52 158" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M150 118 L150 158" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M248 118 L248 158" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M150 118 L60 158" marker-end="url(#ix-arrow-mute)"/>
+<path class="e-line e-flow" d="M150 118 L240 158" marker-end="url(#ix-arrow-mute)"/>
+<rect class="n-host" x="100" y="8" width="100" height="34" rx="6"/><text class="t-on" x="150" y="29" text-anchor="middle">Gaev.Host</text>
+<rect class="n-impl" x="14" y="78" width="76" height="40" rx="6"/><text class="t-on" x="52" y="102" text-anchor="middle">Impl</text>
+<rect class="n-impl" x="112" y="78" width="76" height="40" rx="6"/><text class="t-on" x="150" y="102" text-anchor="middle">Impl</text>
+<rect class="n-impl" x="210" y="78" width="76" height="40" rx="6"/><text class="t-on" x="248" y="102" text-anchor="middle">Impl</text>
+<rect class="n-contracts" x="14" y="158" width="76" height="40" rx="6"/><text class="t-on" x="52" y="182" text-anchor="middle">Contracts</text>
+<rect class="n-contracts" x="112" y="158" width="76" height="40" rx="6"/><text class="t-on" x="150" y="182" text-anchor="middle">Contracts</text>
+<rect class="n-contracts" x="210" y="158" width="76" height="40" rx="6"/><text class="t-on" x="248" y="182" text-anchor="middle">Contracts</text>
+<text class="t-mute" x="52" y="219" text-anchor="middle">user/</text>
+<text class="t-mute" x="150" y="219" text-anchor="middle">dashboard/</text>
+<text class="t-mute" x="248" y="219" text-anchor="middle">currency/</text>
+</svg>
+<p class="ix-note"><strong class="ix-new-label">After:</strong> split by business feature. One folder = one boundary = one owner.</p>
+</div>
+</div>
+</figure>

@@ -1,0 +1,31 @@
+<figure class="ix-fig" data-ix="tabs" aria-labelledby="ix-vis-title">
+<p class="ix-fig-title" id="ix-vis-title">Who can see what in the User feature</p>
+<p class="ix-fig-lead">Viewed from:</p>
+<div class="ix-seg" role="group" aria-label="Viewed from">
+<button type="button" data-tab="self" aria-pressed="false">Gaev.User.Impl</button>
+<button type="button" data-tab="dashboard" aria-pressed="false">Gaev.Dashboard.Impl</button>
+<button type="button" data-tab="host" aria-pressed="true">Gaev.Host</button>
+<button type="button" data-tab="tests" aria-pressed="false">A test project</button>
+</div>
+<div class="ix-vis-groups">
+<div class="ix-vis-group ix-vis-contracts">
+<p class="ix-vis-name">Gaev.User.Contracts</p>
+<ul>
+<li><code>public interface IUserService</code><span class="ix-vis-yes is-on" data-show="self dashboard host tests">visible</span><span class="ix-vis-no" data-show="">hidden</span></li>
+<li><code>public record UserDto</code><span class="ix-vis-yes is-on" data-show="self dashboard host tests">visible</span><span class="ix-vis-no" data-show="">hidden</span></li>
+<li><code>public record CreateUserRequest</code><span class="ix-vis-yes is-on" data-show="self dashboard host tests">visible</span><span class="ix-vis-no" data-show="">hidden</span></li>
+</ul>
+</div>
+<div class="ix-vis-group ix-vis-impl">
+<p class="ix-vis-name">Gaev.User.Impl</p>
+<ul>
+<li><code>internal sealed class UserService</code><span class="ix-vis-yes" data-show="self tests">visible</span><span class="ix-vis-no is-on" data-show="dashboard host">hidden</span></li>
+<li><code>public static class RegistrationExtensions</code><span class="ix-vis-yes is-on" data-show="self host tests">visible</span><span class="ix-vis-no" data-show="dashboard">hidden</span></li>
+</ul>
+</div>
+</div>
+<p class="ix-note" data-show="self">Inside its own assembly everything is visible, <code>internal</code> types included.</p>
+<p class="ix-note" data-show="dashboard">Dashboard references only Contracts projects, so from the User feature it sees the interface and the DTOs, and nothing else.</p>
+<p class="ix-note is-on" data-show="host">The host references every Impl, yet <code>UserService</code> stays invisible because it is <code>internal</code>. All the host can call is <code>AddUserFeature</code> and <code>UseUserFeature</code>.</p>
+<p class="ix-note" data-show="tests">With <code>[InternalsVisibleTo("MyFeature.Tests")]</code> a test can reach the concrete class directly: the escape hatch.</p>
+</figure>

@@ -1,0 +1,62 @@
+<figure class="ix-fig" data-ix="boundary" aria-labelledby="ix-bnd-title">
+<p class="ix-fig-title" id="ix-bnd-title">Ask the compiler</p>
+<p class="ix-fig-lead">Pick a project and the reference you want to add. The rules come from the dependency table in this section.</p>
+<div class="ix-bnd-pickers">
+<div><label for="ix-bnd-from">Project</label>
+<select id="ix-bnd-from">
+<option value="Gaev.User.Contracts" data-kind="contracts" data-feature="user">Gaev.User.Contracts</option>
+<option value="Gaev.User.Impl" data-kind="impl" data-feature="user">Gaev.User.Impl</option>
+<option value="Gaev.Dashboard.Contracts" data-kind="contracts" data-feature="dashboard">Gaev.Dashboard.Contracts</option>
+<option value="Gaev.Dashboard.Impl" data-kind="impl" data-feature="dashboard" selected>Gaev.Dashboard.Impl</option>
+<option value="Gaev.Currency.Contracts" data-kind="contracts" data-feature="currency">Gaev.Currency.Contracts</option>
+<option value="Gaev.Currency.Impl" data-kind="impl" data-feature="currency">Gaev.Currency.Impl</option>
+<option value="Gaev.Host" data-kind="host" data-feature="">Gaev.Host</option>
+</select></div>
+<div><label for="ix-bnd-to">adds a ProjectReference to</label>
+<select id="ix-bnd-to">
+<option value="Gaev.User.Contracts" data-kind="contracts" data-feature="user">Gaev.User.Contracts</option>
+<option value="Gaev.User.Impl" data-kind="impl" data-feature="user" selected>Gaev.User.Impl</option>
+<option value="Gaev.Dashboard.Contracts" data-kind="contracts" data-feature="dashboard">Gaev.Dashboard.Contracts</option>
+<option value="Gaev.Dashboard.Impl" data-kind="impl" data-feature="dashboard">Gaev.Dashboard.Impl</option>
+<option value="Gaev.Currency.Contracts" data-kind="contracts" data-feature="currency">Gaev.Currency.Contracts</option>
+<option value="Gaev.Currency.Impl" data-kind="impl" data-feature="currency">Gaev.Currency.Impl</option>
+<option value="Gaev.Host" data-kind="host" data-feature="">Gaev.Host</option>
+</select></div>
+</div>
+<svg viewBox="0 0 360 270" role="img" aria-labelledby="ix-bnd-svg">
+<title id="ix-bnd-svg">Project graph of the demo: Gaev.Host on top references the User, Dashboard and Currency Impl projects; each Impl references its own Contracts; Dashboard Impl also references the User and Currency Contracts. The highlighted arrow is the reference you picked.</title>
+<defs>
+<marker id="ix-arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-teal"/></marker>
+<marker id="ix-arrow-claret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-claret"/></marker>
+<marker id="ix-arrow-graph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ix-fill-mute"/></marker>
+</defs>
+<g class="ix-bnd-edges">
+<path class="e-line" data-edge="Gaev.Host>Gaev.User.Impl" d="M180 44 L60 120" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.Host>Gaev.Dashboard.Impl" d="M180 44 L180 120" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.Host>Gaev.Currency.Impl" d="M180 44 L300 120" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.User.Impl>Gaev.User.Contracts" d="M60 154 L60 226" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.Dashboard.Impl>Gaev.Dashboard.Contracts" d="M180 154 L180 226" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.Currency.Impl>Gaev.Currency.Contracts" d="M300 154 L300 226" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.Dashboard.Impl>Gaev.User.Contracts" d="M180 154 L72 226" marker-end="url(#ix-arrow-graph)"/>
+<path class="e-line" data-edge="Gaev.Dashboard.Impl>Gaev.Currency.Contracts" d="M180 154 L288 226" marker-end="url(#ix-arrow-graph)"/>
+</g>
+<rect class="n-host ix-node" data-node="Gaev.Host" x="125" y="10" width="110" height="34" rx="6"/><text class="t-on" x="180" y="31" text-anchor="middle">Gaev.Host</text>
+<rect class="n-impl ix-node is-to" data-node="Gaev.User.Impl" x="5" y="120" width="110" height="34" rx="6"/><text class="t-on" x="60" y="141" text-anchor="middle">User.Impl</text>
+<rect class="n-impl ix-node is-from" data-node="Gaev.Dashboard.Impl" x="125" y="120" width="110" height="34" rx="6"/><text class="t-on" x="180" y="141" text-anchor="middle">Dashboard.Impl</text>
+<rect class="n-impl ix-node" data-node="Gaev.Currency.Impl" x="245" y="120" width="110" height="34" rx="6"/><text class="t-on" x="300" y="141" text-anchor="middle">Currency.Impl</text>
+<rect class="n-contracts ix-node" data-node="Gaev.User.Contracts" x="5" y="226" width="110" height="34" rx="6"/><text class="t-on" x="60" y="247" text-anchor="middle">User.Contracts</text>
+<rect class="n-contracts ix-node" data-node="Gaev.Dashboard.Contracts" x="125" y="226" width="110" height="34" rx="6"/><text class="t-on" x="180" y="247" text-anchor="middle">Dashboard.Contracts</text>
+<rect class="n-contracts ix-node" data-node="Gaev.Currency.Contracts" x="245" y="226" width="110" height="34" rx="6"/><text class="t-on" x="300" y="247" text-anchor="middle">Currency.Contracts</text>
+<path class="ix-check-edge e-claret" d="M180 120 Q120 62 60 120" marker-end="url(#ix-arrow-claret)"/>
+</svg>
+<div class="ix-bnd-result" aria-live="polite">
+<p data-msg="impl-impl" data-verdict="blocked"><span class="ix-badge is-blocked">Compiler says no</span> There is no <code>&lt;ProjectReference&gt;</code> from <code data-fill="from">Gaev.Dashboard.Impl</code> to <code data-fill="to">Gaev.User.Impl</code>, and the rules never allow one: an <code>*.Impl</code> may only reference Contracts. It physically cannot reach into another feature's internals.</p>
+<p data-msg="own-contracts" data-verdict="allowed" hidden><span class="ix-badge is-allowed">Allowed</span> <code data-fill="from">Gaev.User.Impl</code> may reference its own Contracts, <code data-fill="to">Gaev.User.Contracts</code>.</p>
+<p data-msg="other-contracts" data-verdict="allowed" hidden><span class="ix-badge is-allowed">Allowed</span> <code data-fill="from">Gaev.User.Impl</code> may reference other features' contracts, such as <code data-fill="to">Gaev.Currency.Contracts</code>. Cross-feature calls go through contracts only.</p>
+<p data-msg="from-contracts" data-verdict="blocked" hidden><span class="ix-badge is-blocked">Compiler says no</span> <code data-fill="from">Gaev.User.Contracts</code> has no allowed dependencies. A Contracts project holds only interfaces and records/DTOs and references nothing.</p>
+<p data-msg="host" data-verdict="allowed" hidden><span class="ix-badge is-allowed">Allowed</span> <code data-fill="from">Gaev.Host</code> may reference all Contracts and all Impl projects, including <code data-fill="to">Gaev.User.Impl</code>. It knows about everything so that nothing else has to.</p>
+<p data-msg="to-host" data-verdict="blocked" hidden><span class="ix-badge is-blocked">Compiler says no</span> No rule allows a reference to <code data-fill="to">Gaev.Host</code>. The host sits on top and is the only project that knows about implementations at all.</p>
+<p data-msg="self" data-verdict="" hidden>Pick two different projects.</p>
+<p class="ix-note" data-demo-note hidden>This reference exists in the demo solution.</p>
+</div>
+</figure>

@@ -2,7 +2,11 @@
 published: true
 title: "Modular Monolith in .NET: Enforcing Boundaries with Dependency Inversion"
 description: How to stop your Core/Shared/Common library from becoming a dumping ground — split a .NET modular monolith by business feature and enforce boundaries with the Dependency Inversion Principle and project references.
-layout: post
+layout: interactive
+ix_labels: ["Black Hole", "Feature modules"]
+ix_nav: ["Intro", "Problem", "Solution", "Compare", "Takeaways", "Links"]
+ix_css: /css/ix/modular-monolith.css?v=1
+image: /img/modular-arch/compiler-enforced-architecture.png
 tags: [dotnet, dotnet-core, csharp, architecture, modular-monolith, solid]
 comments: true
 giscus_comments: true
@@ -16,6 +20,8 @@ I have been writing .NET for the better part of two decades now, across dozens o
 And honestly, it always starts from a good place. You write a helper, then another feature needs it too, so you pull it into a shared library. Reasonable! That is literally what libraries are for. Nobody sits down on day one and decides to build a monster. The monster grows quietly, one innocent `static class` at a time, while everyone is busy shipping features.
 
 <!--more-->
+
+{% include ix/modular-monolith/hero.html %}
 
 ## Problem
 
@@ -31,6 +37,8 @@ A big part of how we get here is the habit of splitting code by **technical laye
 ### It is never just one shared project
 
 Here is the part that I have watched happen more than once. It rarely stays a single `Common`. The first circular reference forces a split — `Common` wants to call into `DataAccess`, but `DataAccess` already references `Common`, and the compiler refuses to play along. So someone spins off `Common.Core`. Then `Common.Utils`. Then `Shared`, `Shared.Models`, `SharedKernel`, `Company.Framework`… a whole constellation of catch-alls orbiting your solution. Three things follow, and they compound:
+
+{% include ix/modular-monolith/constellation.html %}
 
 - **Dependency hell and cycles.** The reference graph turns to spaghetti, and sooner or later you get something like `Utils → Core → Utils` (or, if these are NuGet packages, the version-conflict flavour of the same headache). The usual "fix" is to merge two of them, which just makes the ball bigger.
 - **Convention vacuum.** There is no written rule for *where a new class goes*. Does a fresh DTO belong in `Common.Models`, `Shared.Contracts`, or `Core.Dto`? People pick "wherever it compiles" or copy whatever the neighbour did — cargo-culting that quietly speeds up the entropy.
@@ -188,6 +196,8 @@ And this is the punchline of the whole approach — **the boundary is enforced b
 
 Three references, all of them `*.Contracts`. There is simply no `<ProjectReference>` to `Gaev.User.Impl`, so `DashboardService` *physically cannot* reach into another feature's internals and call `new UserService()`. It is not a guideline you have to remember in a pull request — it is the compiler saying no. That is the difference between a convention and a boundary.
 
+{% include ix/modular-monolith/boundary.html %}
+
 ### One wiring hook per feature
 
 So far nothing has plugged these implementations into the application. Each `Impl` project does that through exactly one `RegistrationExtensions` class with two methods — one to register services, one to map endpoints. This is the single hook a feature offers to the host:
@@ -219,6 +229,8 @@ public static class RegistrationExtensions
 ```
 
 Notice it is `public` — and it is the *only* `public` class in the entire `Impl` project; everything else, `UserService` included, stays `internal`. So a feature exposes exactly two things to the outside world: its `Contracts` (the *what*) and this one `RegistrationExtensions` class (the *how to switch it on*). `AddUserFeature` is the single place that knows `IUserService` is backed by `UserService`, binding the contract to its private implementation.
+
+{% include ix/modular-monolith/visibility.html %}
 
 ### The host wires it all together
 
@@ -260,6 +272,8 @@ None of this is a brand-new architecture I am unveiling. It is a [Modular Monoli
 If I had to give our flavour a name, I would call it a **Compiler-Enforced Modular Monolith** — because what holds the boundaries in place is not discipline or code review but the compiler itself: an `Impl` has no project reference to reach across with, so the wall stands on its own. The structural trick behind that guarantee is contract-first — each feature's `*.Contracts` project *is* its public API, its port, while `*.Impl` stays private. (If you prefer a name that describes the structure rather than the guarantee, *Contract-First Modular Monolith*.)
 
 The important bit: **these compose, they do not compete.** Clean and Hexagonal answer "how do I structure the *inside* of a module"; this answers "how do I split the system into modules and stop them reaching into each other." The `*.Contracts` project *is* the Hexagonal "port", just applied per feature. If one feature's `Impl` grows hairy, run Clean Architecture *inside* it — the boundary at the edge does not care what you do behind it.
+
+{% include ix/modular-monolith/compose.html %}
 
 ## Takeaways
 

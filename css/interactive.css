@@ -1,0 +1,573 @@
+/* Interactive article layout (_layouts/interactive.html + js/interactive.js).
+   One HTML page, two views: Classic (default, identical to layout: post) and
+   Interactive (html.ix-on). Every interactive rule is scoped under .ix-on.
+   Bump ?v=N in _layouts/default.html after changing this file. */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Tokens (blog palette + semantic accents) ---------- */
+body {
+  --ix-bg: #fff;
+  --ix-ink: #333;
+  --ix-mute: #6b6b6b;
+  --ix-card: #f8f8f6;
+  --ix-rule: #e2e2de;
+  --ix-old: #8a8580;
+  --ix-teal: #0d7680;      /* new, allowed, positive */
+  --ix-claret: #990f3d;    /* warning, blocked, old pain */
+  --ix-link: #477dca;
+  /* same colours as the article's Mermaid diagram */
+  --ix-contracts: #2563eb;
+  --ix-impl: #16a34a;
+  --ix-host: #dc2626;
+  --ix-on-accent: #fff;
+  --ix-bar-h: 57px;
+  --ix-sans: "Lato", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+}
+body.dark {
+  --ix-bg: #1e1e1e;
+  --ix-ink: #eaeaea;
+  --ix-mute: #b0aaa6;
+  --ix-card: #262423;
+  --ix-rule: #45403d;
+  --ix-old: #8f8782;
+  --ix-teal: #4fbcc6;
+  --ix-claret: #ff86aa;
+  --ix-link: #7fb0f0;
+  --ix-contracts: #3b82f6;
+  --ix-impl: #22a85a;
+  --ix-host: #e0443e;
+  --ix-on-accent: #121212;
+}
+
+.ix-root :focus-visible {
+  outline: 3px solid var(--ix-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Classic view: interactive parts are not shown ---------- */
+html:not(.ix-on) .ix-toc,
+html:not(.ix-on) .ix-fig,
+html:not(.ix-on) .ix-brand,
+html:not(.ix-on) .ix-progress {
+  display: none !important;
+}
+.ix-bar {
+  display: none;
+}
+/* Classic keeps only the switch in the bar row, at the same spot as in the Interactive view:
+   same row above the title and, on laptops, the same 1180px width */
+.ix-js:not(.ix-on) .ix-bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  font-family: var(--ix-sans);
+}
+.post:has(> .measure > .ix-root) {
+  container-type: inline-size;
+}
+@media (min-width: 1100px) {
+  .ix-js:not(.ix-on) .ix-bar {
+    width: min(1180px, 100cqw);
+    margin-left: calc((100% - min(1180px, 100cqw)) / 2);
+  }
+}
+
+/* ---------- View switch (Classic / Interactive) ---------- */
+.ix-switch {
+  display: none;
+}
+.ix-js .ix-switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--ix-rule);
+  border-radius: 12px;
+  background: var(--ix-card);
+  font-family: var(--ix-sans);
+}
+.ix-switch button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ix-mute);
+  font: 700 14px/1 var(--ix-sans);
+  cursor: pointer;
+  transition: background-color .25s ease, color .25s ease;
+}
+.ix-switch button:hover {
+  color: var(--ix-ink);
+}
+.ix-switch button[aria-pressed="true"] {
+  background: var(--ix-teal);
+  color: var(--ix-on-accent);
+}
+.ix-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.ix-bar-label {
+  flex: 0 0 auto;
+  font: 700 13px/1.2 var(--ix-sans);
+  color: var(--ix-mute);
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  .ix-bar-label { display: none; }
+}
+
+/* Tooltips: under the switch, right-aligned so they never leave the screen */
+.ix-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: min(280px, 80vw);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--ix-ink);
+  color: var(--ix-bg);
+  font: 400 13px/1.4 var(--ix-sans);
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+  pointer-events: none;
+}
+.ix-tip strong {
+  font-weight: 700;
+}
+.ix-switch button:hover + .ix-tip,
+.ix-switch button:focus-visible + .ix-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: .25s, .25s, 0s;
+}
+.ix-switch button:focus-visible + .ix-tip {
+  transition-delay: 0s;
+}
+
+/* One-time nudge: added by JS for readers who never used the switch (Classic view only).
+   A sheen over Interactive, two soft ring pulses, and its tooltip shown once (also on phones). */
+.ix-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ix-bar.ix-hint .ix-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--ix-teal) 60%, transparent) 50%, transparent 70%);
+  transform: translateX(-110%);
+  animation: ix-sweep 1.1s ease-in-out .1s 1 both;
+}
+.ix-bar.ix-hint [data-view="interactive"] {
+  color: var(--ix-teal);
+  animation: ix-ring 1.3s ease-out 1.1s 2;
+}
+.ix-bar.ix-hint [data-view="interactive"] .ix-icon {
+  animation: ix-pop .5s ease-out .9s 1;
+}
+.ix-bar.ix-hint #ix-tip-interactive {
+  visibility: visible;
+  animation: ix-tip-once 3.4s ease 1s 1 both;
+}
+@keyframes ix-sweep {
+  to { transform: translateX(110%); }
+}
+@keyframes ix-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ix-teal) 45%, transparent); }
+  100% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--ix-teal) 0%, transparent); }
+}
+@keyframes ix-pop {
+  50% { transform: scale(1.25); }
+}
+@keyframes ix-tip-once {
+  0% { opacity: 0; transform: translateY(-4px); }
+  10%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* ---------- Sticky bar ---------- */
+.ix-on .ix-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  /* full-bleed background + bottom rule without clipping the switch tooltips below the bar */
+  border-image: linear-gradient(to top, var(--ix-rule) 1px, var(--ix-bg) 1px) fill 0 / 0 / 0 100vmax;
+  font-family: var(--ix-sans);
+}
+.ix-brand {
+  flex: 0 0 auto;
+  font: 900 15px/1 var(--ix-sans);
+  color: var(--ix-ink) !important;
+  text-decoration: none;
+  border: 0;
+}
+.ix-progress {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ix-progress-label {
+  flex: 0 0 auto;
+  font: 600 12px/1.1 var(--ix-sans);
+  color: var(--ix-old);
+  white-space: nowrap;
+}
+.ix-progress-label:last-child {
+  color: var(--ix-teal);
+}
+.ix-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ix-rule);
+  overflow: hidden;
+}
+.ix-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ix-teal);
+  transform-origin: left center;
+  transform: scaleX(var(--ix-p, 0));
+}
+
+/* ---------- Section nav (sticky bottom) ---------- */
+.ix-on .ix-toc {
+  position: sticky;
+  bottom: 0;
+  z-index: 25;
+  display: block;
+  margin-top: 3rem;
+  padding: 8px 0;
+  background: var(--ix-bg);
+  box-shadow: 0 0 0 100vmax var(--ix-bg), 0 -1px 0 100vmax var(--ix-rule);
+  clip-path: inset(-1px -100vmax 0);
+  font-family: var(--ix-sans);
+}
+.ix-toc-track {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
+.ix-toc-track::-webkit-scrollbar {
+  display: none;
+}
+.ix-toc a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  font: 600 14px/1 var(--ix-sans);
+  color: var(--ix-mute) !important;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ix-toc a:first-child { margin-left: auto; }
+.ix-toc a:last-child { margin-right: auto; }
+.ix-toc a:hover {
+  color: var(--ix-ink) !important;
+}
+.ix-toc a[aria-current="true"] {
+  background: var(--ix-teal);
+  color: var(--ix-on-accent) !important;
+}
+
+/* ---------- Sections & reveal ---------- */
+.ix-on .ix-section,
+.ix-on .ix-section h2,
+.ix-on .ix-section h3 {
+  scroll-margin-top: calc(var(--ix-bar-h) + 8px);
+}
+.ix-on .ix-section h1,
+.ix-on .ix-section h2,
+.ix-on .ix-section h3 {
+  text-wrap: balance;
+}
+.ix-on .ix-section .ix-body > *,
+.ix-on .ix-section > .post-header {
+  transition: opacity .7s ease, transform .7s ease;
+  transition-delay: calc(var(--ix-i, 0) * 70ms);
+}
+.ix-on .ix-section.ix-pending .ix-body > *,
+.ix-on .ix-section.ix-pending > .post-header {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* Tables stack into labelled rows on phones */
+@media (max-width: 640px) {
+  .ix-on .ix-body table,
+  .ix-on .ix-body tbody,
+  .ix-on .ix-body tr,
+  .ix-on .ix-body td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ix-on .ix-body table {
+    font-size: 15px;
+  }
+  .ix-on .ix-body thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .ix-on .ix-body tr {
+    margin: 0 0 12px;
+    border: 1px solid var(--ix-rule);
+    border-radius: 10px;
+    background: var(--ix-card);
+    overflow: hidden;
+  }
+  .ix-on .ix-body td {
+    border: 0 !important;
+    border-bottom: 1px solid var(--ix-rule) !important;
+    padding: 8px 12px;
+  }
+  .ix-on .ix-body td:last-child {
+    border-bottom: 0 !important;
+  }
+  .ix-on .ix-body td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font: 700 12px/1.3 var(--ix-sans);
+    color: var(--ix-mute);
+  }
+  .ix-brand { display: none; }
+  .ix-progress-label { display: none; }
+  .ix-on .ix-bar { gap: 8px; }
+  .ix-switch button { padding: 0 10px; }
+}
+
+/* ---------- Two columns on laptops: text + sticky component ---------- */
+@media (min-width: 1100px) {
+  .ix-on .post .measure:has(> .ix-root),
+  .ix-on .site-header .measure {
+    max-width: 1180px;
+  }
+  /* comments (Giscus, Disqus) after the article use the full layout width */
+  .ix-on .ix-body.ix-has-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(320px, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .ix-on .ix-body > * {
+    max-width: 46rem;
+  }
+  .ix-on .ix-body.ix-has-aside > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .ix-on .ix-body.ix-has-aside > .ix-fig {
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--ix-bar-h) + 16px);
+    max-width: none;
+    margin: 1.5rem 0 0;
+  }
+}
+
+@media print {
+  .ix-bar, .ix-toc { display: none !important; }
+  .ix-section.ix-pending .ix-body > * { opacity: 1 !important; transform: none !important; }
+}
+
+/* ---------- Component primitives ---------- */
+.ix-fig {
+  margin: 2rem 0;
+  padding: 16px;
+  border: 1px solid var(--ix-rule);
+  border-radius: 10px;
+  background: var(--ix-card);
+  color: var(--ix-ink);
+  font: 400 15px/1.45 var(--ix-sans);
+}
+.ix-fig-title {
+  margin: 0 0 4px;
+  font: 900 17px/1.25 var(--ix-sans);
+  text-wrap: balance;
+}
+.ix-fig-lead {
+  margin: 0 0 12px;
+  color: var(--ix-mute);
+  font-size: 14px;
+}
+.ix-fig figcaption,
+.ix-fig .ix-note {
+  margin: 10px 0 0;
+  color: var(--ix-mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ix-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--ix-sans);
+}
+.ix-fig code {
+  font-size: 13px;
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+.ix-fig p,
+.ix-fig li {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ix-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.ix-seg button,
+.ix-fig select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ix-rule);
+  border-radius: 10px;
+  background: var(--ix-bg);
+  color: var(--ix-ink);
+  font: 600 14px/1.2 var(--ix-sans);
+  cursor: pointer;
+}
+.ix-seg button[aria-pressed="true"] {
+  border-color: var(--ix-teal);
+  background: var(--ix-teal);
+  color: var(--ix-on-accent);
+}
+.ix-fig label {
+  display: block;
+  font: 700 13px/1.3 var(--ix-sans);
+  color: var(--ix-mute);
+}
+.ix-fig select {
+  width: 100%;
+  margin-top: 4px;
+  max-width: 100%;
+}
+.ix-fig input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--ix-teal);
+  margin: 4px 0;
+}
+.ix-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font: 700 13px/1.4 var(--ix-sans);
+}
+.ix-badge.is-allowed { background: var(--ix-teal); color: var(--ix-on-accent); }
+.ix-badge.is-blocked { background: var(--ix-claret); color: var(--ix-on-accent); }
+
+/* SVG nodes */
+.ix-fig .n-box { stroke-width: 1.5; }
+.ix-fig .n-contracts { fill: var(--ix-contracts); }
+.ix-fig .n-impl { fill: var(--ix-impl); }
+.ix-fig .n-host { fill: var(--ix-host); }
+.ix-fig .n-old { fill: var(--ix-old); }
+.ix-fig .n-ghost { fill: var(--ix-bg); stroke: var(--ix-rule); stroke-dasharray: 5 4; }
+.ix-fig .t-on { fill: #fff; font-size: 12px; font-weight: 700; }
+.ix-fig .t-ink { fill: var(--ix-ink); font-size: 12px; }
+.ix-fig .t-mute { fill: var(--ix-mute); font-size: 11px; }
+.ix-fig .t-claret { fill: var(--ix-claret); font-size: 12px; font-weight: 700; }
+.ix-fig .t-teal { fill: var(--ix-teal); font-size: 12px; font-weight: 700; }
+.ix-fig .e-line { stroke: var(--ix-mute); stroke-width: 1.5; fill: none; }
+.ix-fig .e-teal { stroke: var(--ix-teal); stroke-width: 2.5; fill: none; }
+.ix-fig .e-claret { stroke: var(--ix-claret); stroke-width: 2.5; fill: none; stroke-dasharray: 6 4; }
+.ix-fig .e-flow { stroke-dasharray: 6 5; animation: ix-flow 1.2s linear infinite; }
+@keyframes ix-flow { to { stroke-dashoffset: -22; } }
+
+/* Steps: [data-step] elements are dimmed until reached */
+.ix-js [data-ix="steps"] [data-step] {
+  transition: opacity .35s ease;
+}
+.ix-js [data-ix="steps"] [data-step]:not(.is-on) {
+  opacity: .1;
+}
+.ix-steps-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.ix-steps-list li {
+  margin: 0;
+  padding: 6px 0 6px 12px;
+  border-left: 3px solid var(--ix-rule);
+}
+.ix-js [data-ix="steps"] .ix-steps-list li[data-step]:not(.is-current) {
+  opacity: .5;
+}
+.ix-js [data-ix="steps"] .ix-steps-list li[data-step]:not(.is-on) {
+  opacity: .3;
+}
+.ix-steps-list li.is-current {
+  border-left-color: var(--ix-teal);
+}
+.ix-js .ix-steps-list li[data-step]:not(.is-current) .ix-step-detail {
+  display: none;
+}
+.ix-steps-list strong {
+  font-weight: 700;
+}
+
+/* Tabs: [data-show="a b"] elements visible only for listed tabs */
+[data-ix="tabs"] [data-show]:not(.is-on) {
+  display: none;
+}
