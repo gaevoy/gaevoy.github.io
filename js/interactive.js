@@ -123,6 +123,8 @@
       return idx;
     };
     const update = () => {
+      // the bar sticks once the article top scrolls past it (Classic fades its label then)
+      bar.classList.toggle('ix-stuck', root.getBoundingClientRect().top < 0);
       if (!isOn()) return;
       setCurrent(readingIndex());
       const r = article.getBoundingClientRect();

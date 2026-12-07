@@ -85,8 +85,13 @@ html:not(.ix-on) .ix-progress {
   justify-content: flex-end;
   border-image: linear-gradient(to bottom, color-mix(in srgb, var(--ix-bg) 80%, transparent), transparent) fill 0 / 0 / 0 100vmax;
 }
+/* Classic: the "Article view" label shows at the top of the page and fades out once the reader
+   scrolls down and the bar sticks (.ix-stuck is set by JS) */
 .ix-js:not(.ix-on) .ix-bar-label {
-  display: none;
+  transition: opacity .3s ease;
+}
+.ix-js:not(.ix-on) .ix-bar.ix-stuck .ix-bar-label {
+  opacity: 0;
 }
 .post:has(> .measure > .ix-root) {
   container-type: inline-size;
