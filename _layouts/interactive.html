@@ -9,7 +9,8 @@ layout: default
   Front matter: ix_labels: [start, end]  (progress end labels)
                 ix_nav: [Intro, Problem, ...]  (short section names, intro first)
   _config.yml (optional): ix_view_labels: [Classic, Interactive], ix_view_tips: [classic tip, interactive tip]
-  The bar row holds the view switch in both views (Classic shows only the switch), so it never moves.
+  The bar row is sticky and holds the view switch in both views (Classic shows only the switch), so it never moves
+  and the view can be switched anywhere in the article.
 {% endcomment %}
 {% assign ix_parts = content | split: '<h2 ' %}
 {% assign ix_start = page.ix_labels[0] | default: 'Start' %}
