@@ -63,18 +63,24 @@ html:not(.ix-on) .ix-progress {
 .ix-bar {
   display: none;
 }
-/* Classic keeps only the switch in the bar row, at the same spot as in the Interactive view:
+/* The bar is sticky in both views, so the switch is always at hand mid-article and stays put when
+   toggled. Classic keeps only the switch in it, at the same spot as in the Interactive view:
    same row above the title and, on laptops, the same 1180px width */
-.ix-js:not(.ix-on) .ix-bar {
-  position: relative;
+.ix-js .ix-bar {
+  position: sticky;
+  top: 0;
   z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 12px;
   min-height: 56px;
   padding: 6px 0;
+  /* full-bleed background + bottom rule without clipping the switch tooltips below the bar */
+  border-image: linear-gradient(to top, var(--ix-rule) 1px, var(--ix-bg) 1px) fill 0 / 0 / 0 100vmax;
   font-family: var(--ix-sans);
+}
+.ix-js:not(.ix-on) .ix-bar {
+  justify-content: flex-end;
 }
 .post:has(> .measure > .ix-root) {
   container-type: inline-size;
@@ -84,6 +90,12 @@ html:not(.ix-on) .ix-progress {
     width: min(1180px, 100cqw);
     margin-left: calc((100% - min(1180px, 100cqw)) / 2);
   }
+}
+/* in-page links (#heading) land below the sticky bar in both views */
+.ix-js .ix-section,
+.ix-js .ix-section h2,
+.ix-js .ix-section h3 {
+  scroll-margin-top: calc(var(--ix-bar-h) + 8px);
 }
 
 /* ---------- View switch (Classic / Interactive) ---------- */
@@ -218,20 +230,6 @@ html:not(.ix-on) .ix-progress {
   100% { opacity: 0; transform: translateY(-4px); }
 }
 
-/* ---------- Sticky bar ---------- */
-.ix-on .ix-bar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 6px 0;
-  /* full-bleed background + bottom rule without clipping the switch tooltips below the bar */
-  border-image: linear-gradient(to top, var(--ix-rule) 1px, var(--ix-bg) 1px) fill 0 / 0 / 0 100vmax;
-  font-family: var(--ix-sans);
-}
 .ix-brand {
   flex: 0 0 auto;
   font: 900 15px/1 var(--ix-sans);
@@ -320,11 +318,6 @@ html:not(.ix-on) .ix-progress {
 }
 
 /* ---------- Sections & reveal ---------- */
-.ix-on .ix-section,
-.ix-on .ix-section h2,
-.ix-on .ix-section h3 {
-  scroll-margin-top: calc(var(--ix-bar-h) + 8px);
-}
 .ix-on .ix-section h1,
 .ix-on .ix-section h2,
 .ix-on .ix-section h3 {

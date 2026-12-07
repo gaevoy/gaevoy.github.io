@@ -140,9 +140,10 @@
       });
     };
 
-    /* View switch: keep the paragraph the reader is on at the same place on screen */
+    /* View switch: keep the paragraph the reader is on at the same place on screen.
+       The bar is sticky in both views, so the switch can be used anywhere in the article */
     const anchor = () => {
-      const line = isOn() ? bar.offsetHeight : 0;
+      const line = bar.offsetHeight;
       const items = article.querySelectorAll('.ix-section > .post-header, .ix-body > :not(.ix-fig):not(.ix-aside)');
       let partial = null;
       for (const el of items) {
@@ -167,7 +168,7 @@
       try { window.localStorage.setItem(KEY, on ? 'interactive' : 'classic'); } catch (e) { /* private mode */ }
       measure();
       if (a) {
-        const target = on ? Math.max(a.top, bar.offsetHeight + 8) : a.top;
+        const target = Math.max(a.top, bar.offsetHeight + 8);
         window.scrollBy(0, a.el.getBoundingClientRect().top - target);
       }
       if (on) armReveal();
